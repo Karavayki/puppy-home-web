@@ -29,7 +29,7 @@ function checkWorld(game: Game, where: string, fails: string[]) {
   if (p.jumpT <= 0 && !p.launch && lv.blocked.has(cellOf(p.x, p.y)) && game.state === "play")
     fails.push(`${where}: puppy standing inside an obstacle`);
   for (const c of game.active) {
-    if (!(c.x >= 0 && c.x < N && c.y >= 0 && c.y < N && finite(c.x, c.y))) fails.push(`${where}: cat out of range`);
+    if (!(c.x >= 0 && c.x < N && c.y >= 0 && c.y < N && finite(c.x, c.y))) fails.push(`${where}: cat out of range ${c.x},${c.y} ${c.state}`);
     if (!c.launch && c.jumpT <= 0 && lv.blocked.has(cellOf(c.x, c.y)))
       fails.push(`${where}: cat inside an obstacle (${c.state})`);
   }

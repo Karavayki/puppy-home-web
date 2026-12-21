@@ -407,3 +407,13 @@ describe("15. extra checks for the port", () => {
     expect(p.ux).toBeCloseTo(N + 0.25, 9);
   });
 });
+
+describe("16. wrapping maths", () => {
+  it("mod keeps tiny negatives inside [0, N)", async () => {
+    const { mod: m } = await import("../src/core/world");
+    expect(m(-1e-17, N)).toBeLessThan(N);
+    expect(m(-1e-17, N)).toBeGreaterThanOrEqual(0);
+    expect(m(-1, N)).toBe(N - 1);
+    expect(m(N + 2, N)).toBe(2);
+  });
+});

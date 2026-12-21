@@ -21,7 +21,10 @@ export type Pt = [number, number];
 /** Python-style modulo (result has the sign of the divisor). */
 export function mod(a: number, n: number): number {
   const r = a % n;
-  return r < 0 ? r + n : r;
+  if (r >= 0) return r;
+  // a tiny negative value plus n can round up to exactly n: keep the result in [0, n)
+  const m = r + n;
+  return m < n ? m : 0;
 }
 
 export function cid(c: number, r: number): Cell {
