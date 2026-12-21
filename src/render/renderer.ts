@@ -986,8 +986,14 @@ export class Renderer {
     const [px, py] = toScreen(p.ux, p.uy, 0.3);
     const r = Math.trunc(this.game.iris ** 1.5 * 1250);
     const g = this.p.gfx();
-    g.rect(0, 0, SW, SH).fill(0x0e0a16);
-    if (r > 0) g.circle(Math.trunc(px - cam[0]), Math.trunc(py - cam[1]), r).cut();
+    if (r <= 0) {
+      g.rect(0, 0, SW, SH).fill(0x0e0a16);
+      return;
+    }
+    // everything outside the circle: one thick ring (a hole that pokes out of the screen rect
+    // can't be cut from it, so draw the dark part as a ring wide enough to reach every corner)
+    const W = 2 * Math.hypot(SW, SH) + 4;
+    g.circle(Math.trunc(px - cam[0]), Math.trunc(py - cam[1]), r + W / 2).stroke({ width: W, color: 0x0e0a16 });
   }
 
   private panel(title: string, lines: string[], h?: number, cx?: number, w = 520, dim = true): IRect {
