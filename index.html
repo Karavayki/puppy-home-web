@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="description" content="Puppy Finds Home: guide a lost puppy across a wrapping garden to its cottage while dodging cats." />
+    <title>Puppy Finds Home</title>
+  </head>
+  <body>
+    <div id="loading">
+      <h1>Puppy Finds Home</h1>
+      <div class="track"><div id="bar"></div></div>
+      <p id="status">Loading...</p>
+    </div>
+    <div id="game"></div>
+    <div id="touch" hidden>
+      <div class="dpad">
+        <button data-key="ArrowUp" data-hold="1" class="up" aria-label="up">▲</button>
+        <button data-key="ArrowLeft" data-hold="1" class="left" aria-label="left">◀</button>
+        <button data-key="ArrowRight" data-hold="1" class="right" aria-label="right">▶</button>
+        <button data-key="ArrowDown" data-hold="1" class="down" aria-label="down">▼</button>
+      </div>
+      <div class="acts">
+        <button data-key="KeyP" class="pause" aria-label="pause">II</button>
+        <button data-key="ShiftLeft" class="jump">Jump</button>
+        <button data-key="Space" class="bark">Bark</button>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -8,7 +8,7 @@
     "noImplicitOverride": true,
     "noUnusedLocals": true,
     "skipLibCheck": true,
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
     "isolatedModules": true
   },
   "include": ["src", "tests", "e2e", "vite.config.ts", "playwright.config.ts"]

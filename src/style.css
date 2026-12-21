@@ -1,0 +1,115 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #120e1c;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  font-family: DejaVuGame, "DejaVu Sans", Verdana, sans-serif;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game canvas {
+  /* keep the 1024 x 640 picture and scale it to fit, like pygame.SCALED */
+  width: min(100vw, calc(100vh * 1.6));
+  height: min(100vh, calc(100vw / 1.6));
+  image-rendering: auto;
+}
+
+#loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #dcd6f0;
+  background: #221c32;
+  z-index: 5;
+  transition: opacity 0.3s;
+}
+#loading h1 {
+  color: #ffd65a;
+  font-size: 40px;
+  margin: 0 0 30px;
+  text-shadow: 0 3px 0 #2e1e28;
+}
+.track {
+  width: min(520px, 80vw);
+  height: 18px;
+  border-radius: 13px;
+  background: #14101e;
+  padding: 4px;
+}
+#bar {
+  height: 100%;
+  width: 0;
+  border-radius: 9px;
+  background: #ffc45a;
+  transition: width 0.2s;
+}
+body.ready #loading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#touch {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  pointer-events: none;
+  z-index: 4;
+}
+#touch[hidden] {
+  display: none;
+}
+#touch button {
+  pointer-events: auto;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(30, 24, 44, 0.55);
+  color: #fff;
+  font: bold 18px DejaVuGame, sans-serif;
+  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  touch-action: none;
+}
+#touch button.on {
+  background: rgba(255, 214, 80, 0.6);
+}
+.dpad {
+  display: grid;
+  grid-template: "a u b" 64px "l c r" 64px "d o e" 64px / 64px 64px 64px;
+  gap: 2px;
+}
+.dpad .up { grid-area: u; }
+.dpad .left { grid-area: l; }
+.dpad .right { grid-area: r; }
+.dpad .down { grid-area: d; }
+.acts {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+.acts .bark,
+.acts .jump {
+  width: 84px;
+  height: 84px;
+}
+.acts .pause {
+  width: 48px;
+  height: 48px;
+  font-size: 14px;
+}

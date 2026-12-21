@@ -70,7 +70,7 @@ function run(seed: number, level: number) {
   for (let i = 0; i < frames; i++) {
     game.update(DT, keys);
     if (game.state === "play") checkWorld(game, `${where} t=${(i * DT).toFixed(1)}`, fails);
-    if (game.state === "results" || game.state === "gameover" || fails.length > 5) break;
+    if ((game.state as string) === "results" || (game.state as string) === "gameover" || fails.length > 5) break;
   }
   if (game.state === "play") {
     game.handleKey("KeyP");
@@ -137,7 +137,7 @@ describe("soak", () => {
       g.autoplay = true;
       g.iris = 1;
       for (let i = 0; i < 60 * 150 && g.state === "play"; i++) g.update(DT, new Set());
-      if (g.state === "home" || g.state === "results") wins++;
+      if ((g.state as string) === "home" || (g.state as string) === "results") wins++;
     }
     expect(wins).toBeGreaterThanOrEqual(1);
   });

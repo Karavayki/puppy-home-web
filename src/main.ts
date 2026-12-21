@@ -1,0 +1,188 @@
+/** Entry point: loads the art, runs the game loop, wires keyboard and touch input (puppy_home.py). */
+import { Application } from "pixi.js";
+import { SH, SW } from "./core/config";
+import { CONFIRM, Game, type Storage } from "./core/game";
+import { Atlas } from "./render/atlas";
+import { Renderer } from "./render/renderer";
+import { loadFont } from "./render/text";
+import "./style.css";
+
+const BEST_KEY = "puppy-home-best";
+const browserStorage: Storage = {
+  loadBest: () => {
+    try {
+      return Number(localStorage.getItem(BEST_KEY) ?? 0) || 0;
+    } catch {
+      return 0;
+    }
+  },
+  saveBest: (v) => {
+    try {
+      localStorage.setItem(BEST_KEY, String(v));
+    } catch {
+      /* private mode: no saved best */
+    }
+  },
+};
+
+const GAME_KEYS = new Set([
+  "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "ShiftLeft", "ShiftRight",
+  "KeyW", "KeyA", "KeyS", "KeyD", "KeyX", "KeyJ", "KeyP", "KeyQ", "Enter", "NumpadEnter", "Escape", "F3",
+]);
+
+async function main() {
+  const params = new URLSearchParams(location.search);
+  const status = document.getElementById("status")!;
+  const bar = document.getElementById("bar") as HTMLDivElement;
+  const setProgress = (k: number, msg: string) => {
+    bar.style.width = `${Math.round(k * 100)}%`;
+    status.textContent = msg;
+  };
+  const base = import.meta.env.BASE_URL;
+  setProgress(0.1, "Loading the font...");
+  await loadFont(`${base}fonts/DejaVuSans-Bold.ttf`);
+
+  const app = new Application();
+  await app.init({
+    width: SW,
+    height: SH,
+    background: 0x221c32,
+    preference: "webgl",
+    antialias: true,
+    resolution: 1,
+    autoDensity: false,
+    powerPreference: "high-performance",
+  });
+  app.ticker.stop(); // we drive frames ourselves, like the pygame loop
+  const holder = document.getElementById("game")!;
+  holder.appendChild(app.canvas);
+
+  setProgress(0.4, "Loading the puppy, the cats and the garden...");
+  const atlas = new Atlas();
+  await atlas.load(`${base}sprites/`, app.renderer);
+  setProgress(0.9, "Planting the garden...");
+
+  const seed = params.has("seed") ? Number(params.get("seed")) : undefined;
+  const game = new Game(seed, browserStorage);
+  const renderer = new Renderer(atlas, app.renderer);
+  const touch = matchMedia("(pointer: coarse)").matches || params.has("touch");
+  renderer.touch = touch;
+  app.stage.addChild(renderer.p.root);
+
+  // optional start-up for tests and demos: ?level=3&state=play&autoplay=1
+  if (params.has("level")) game.startLevel(Number(params.get("level")));
+  if (params.get("state") === "play") {
+    game.state = "play";
+    game.iris = 1;
+  }
+  if (params.has("autoplay")) game.autoplay = true;
+
+  // --- input ---------------------------------------------------------
+  const held = new Set<string>();
+  window.addEventListener("keydown", (e) => {
+    if (GAME_KEYS.has(e.code)) e.preventDefault();
+    if (e.code === "F11") {
+      e.preventDefault();
+      toggleFullscreen();
+      return;
+    }
+    held.add(e.code);
+    if (!e.repeat) game.handleKey(e.code);
+  });
+  window.addEventListener("keyup", (e) => held.delete(e.code));
+  window.addEventListener("blur", () => held.clear());
+  setupTouch(game, held, touch);
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void document.documentElement.requestFullscreen?.();
+  }
+  app.canvas.addEventListener("dblclick", toggleFullscreen);
+
+  // --- loop ----------------------------------------------------------
+  let updMs = 0;
+  let drawMs = 0;
+  let fps = 60;
+  const frame = (dt: number) => {
+    const t0 = performance.now();
+    game.update(dt, held);
+    const t1 = performance.now();
+    renderer.draw(game);
+    app.renderer.render(app.stage);
+    const t2 = performance.now();
+    updMs += (t1 - t0 - updMs) * 0.05;
+    drawMs += (t2 - t1 - drawMs) * 0.05;
+    fps += (1 / Math.max(dt, 1e-3) - fps) * 0.05;
+    game.perf = [updMs, drawMs, fps];
+  };
+
+  // test hooks (used by the Playwright checks; harmless otherwise)
+  const hooks = {
+    game,
+    renderer,
+    paused: params.has("manual"),
+    /** run n frames at exactly 1/60 s each; draw every `every`-th frame and always the last */
+    advance(n: number, every = 1) {
+      for (let i = 0; i < n; i++) {
+        if (every > 1 && i % every !== 0 && i !== n - 1) game.update(1 / 60, held);
+        else frame(1 / 60);
+      }
+    },
+    key(code: string) {
+      game.handleKey(code);
+    },
+    hold(code: string, on: boolean) {
+      if (on) held.add(code);
+      else held.delete(code);
+    },
+  };
+  (window as unknown as { __puppy: typeof hooks }).__puppy = hooks;
+
+  let last = performance.now();
+  const tick = (now: number) => {
+    const dt = Math.min((now - last) / 1000, 1 / 20);
+    last = now;
+    if (!hooks.paused) frame(dt);
+    requestAnimationFrame(tick);
+  };
+  frame(1 / 60);
+  document.body.classList.add("ready");
+  requestAnimationFrame(tick);
+}
+
+/** On-screen pad for phones and tablets: hold the arrows to walk, tap Bark / Jump, tap the game to confirm. */
+function setupTouch(game: Game, held: Set<string>, show: boolean) {
+  const pad = document.getElementById("touch")!;
+  if (!show) {
+    pad.remove();
+    return;
+  }
+  pad.hidden = false;
+  const bind = (el: Element, code: string, hold: boolean) => {
+    const down = (e: Event) => {
+      e.preventDefault();
+      if (hold) held.add(code);
+      game.handleKey(code);
+      el.classList.add("on");
+    };
+    const up = (e: Event) => {
+      e.preventDefault();
+      held.delete(code);
+      el.classList.remove("on");
+    };
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("pointerleave", up);
+  };
+  for (const el of pad.querySelectorAll<HTMLElement>("[data-key]")) bind(el, el.dataset.key!, el.dataset.hold === "1");
+  document.getElementById("game")!.addEventListener("pointerdown", () => {
+    if (game.state !== "play") game.handleKey(game.state === "paused" ? "Enter" : CONFIRM[0]);
+  });
+}
+
+main().catch((err) => {
+  const s = document.getElementById("status");
+  if (s) s.textContent = `Sorry, the game could not start: ${err instanceof Error ? err.message : String(err)}`;
+  console.error(err);
+});
