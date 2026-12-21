@@ -83,10 +83,10 @@ build artifact. `tools/side_by_side.py` puts them next to the original game's sc
 
 ## Hosting on GitHub Pages
 
-The build uses relative paths, so `dist/` works from any folder. To publish with GitHub Pages,
-add a workflow that runs `npm ci && npm run build` and deploys `dist/` with
-`actions/upload-pages-artifact` and `actions/deploy-pages`, then turn on Pages (source: GitHub
-Actions) in the repository settings. On a free GitHub plan, Pages needs a public repository.
+Play it at **https://karavayki.github.io/puppy-home-web/**.
+
+`.github/workflows/pages.yml` builds the site and deploys `dist/` to GitHub Pages on every push
+to `main`. The build uses relative paths, so `dist/` also works from any other static host or folder.
 
 ## License and credit
 
