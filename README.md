@@ -91,5 +91,5 @@ to `main`. The build uses relative paths, so `dist/` also works from any other s
 ## License and credit
 
 MIT, see `LICENSE`. Game design, art code and the original implementation are from
-[puppy-home](https://github.com/Karavayki/puppy-home) (Puppy Finds Home contributors). The font
+[puppy-home](https://github.com/Karavayki/puppy-home) (Andrei Kuznetsov). The font
 is DejaVu Sans Bold (Bitstream Vera license, free to redistribute).
