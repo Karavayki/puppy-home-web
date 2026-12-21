@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// BASE_URL=https://karavayki.github.io/puppy-home-web/ npm run e2e   checks the live site instead of a local build
+const live = process.env.BASE_URL;
+
 export default defineConfig({
   testDir: "e2e",
   timeout: 240_000,
@@ -7,10 +10,10 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: "http://localhost:4173/",
+    baseURL: live ?? "http://localhost:4173/",
     viewport: { width: 1024, height: 640 },
     launchOptions: { args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"] },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1024, height: 640 } } }],
-  webServer: { command: "npm run preview", url: "http://localhost:4173/", reuseExistingServer: true, timeout: 120_000 },
+  webServer: live ? undefined : { command: "npm run preview", url: "http://localhost:4173/", reuseExistingServer: true, timeout: 120_000 },
 });
