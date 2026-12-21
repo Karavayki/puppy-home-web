@@ -140,10 +140,11 @@ async function main() {
 
   let last = performance.now();
   const tick = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 1 / 20);
-    last = now;
-    if (!hooks.paused) frame(dt);
-    requestAnimationFrame(tick);
+    requestAnimationFrame(tick); // schedule first, so one bad frame can't stop the loop
+    // rAF time stamps can be a little older than performance.now(): never step backwards
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 1 / 20);
+    last = Math.max(last, now);
+    if (!hooks.paused && dt > 0) frame(dt);
   };
   frame(1 / 60);
   document.body.classList.add("ready");

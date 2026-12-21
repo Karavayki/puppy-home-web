@@ -417,3 +417,19 @@ describe("16. wrapping maths", () => {
     expect(m(N + 2, N)).toBe(2);
   });
 });
+
+describe("17. sprite keys", () => {
+  it("frame and direction indexes are never negative", () => {
+    const { lv, p } = fresh();
+    for (const f of [-Math.PI * 3, -1, 0, 2.5, 9]) {
+      p.facing = f;
+      for (let i = 0; i < 200; i++) {
+        p.update(DT, [Math.cos(i), Math.sin(i)], lv);
+        const [, frame, d] = p.spriteKey();
+        expect(frame).toBeGreaterThanOrEqual(0);
+        expect(d).toBeGreaterThanOrEqual(0);
+        expect(d).toBeLessThan(8);
+      }
+    }
+  });
+});
