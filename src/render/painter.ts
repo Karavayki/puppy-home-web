@@ -66,10 +66,15 @@ export class Painter {
     return s;
   }
 
-  /** A cleared Graphics placed at the current point of the draw order. */
-  gfx(): Graphics {
+  /** Expected area of each Graphics drawn this frame (screen px), for audit(); null = not checked. */
+  private areas: ([number, number, number, number] | null)[] = [];
+
+  /** A cleared Graphics placed at the current point of the draw order.
+   * `area`, when given, is where everything drawn into it must stay; audit() checks that. */
+  gfx(area?: [number, number, number, number]): Graphics {
     let g = this.graphics[this.nGraphics];
     if (!g) this.graphics.push((g = new Graphics()));
+    this.areas[this.nGraphics] = area ?? null;
     this.nGraphics++;
     g.clear();
     g.alpha = 1;
@@ -93,6 +98,20 @@ export class Painter {
 
   endGroup(): void {
     this.group = null;
+  }
+
+  /** Graphics of this frame whose drawing reaches outside the area declared for them. */
+  audit(slack = 4): string[] {
+    const out: string[] = [];
+    for (let i = 0; i < this.nGraphics; i++) {
+      const a = this.areas[i];
+      if (!a) continue;
+      const b = this.graphics[i].getLocalBounds();
+      if (b.width === 0 && b.height === 0) continue;
+      if (b.x < a[0] - slack || b.y < a[1] - slack || b.x + b.width > a[0] + a[2] + slack || b.y + b.height > a[1] + a[3] + slack)
+        out.push(`graphics ${i}: drew [${b.x | 0},${b.y | 0} ${b.width | 0}x${b.height | 0}] outside [${a.map((v) => v | 0).join(",")}]`);
+    }
+    return out;
   }
 
   stats(): { sprites: number; graphics: number } {

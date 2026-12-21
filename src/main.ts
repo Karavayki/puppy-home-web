@@ -108,6 +108,7 @@ async function main() {
     game.update(dt, held);
     const t1 = performance.now();
     renderer.draw(game);
+    if (hooks.auditing) for (const v of renderer.p.audit()) if (hooks.auditLog.length < 50) hooks.auditLog.push(`t=${game.t.toFixed(2)} ${game.state}: ${v}`);
     app.renderer.render(app.stage);
     const t2 = performance.now();
     updMs += (t1 - t0 - updMs) * 0.05;
@@ -121,6 +122,9 @@ async function main() {
     game,
     renderer,
     paused: params.has("manual"),
+    /** when true, every drawn frame checks that each Graphics stays inside its declared area */
+    auditing: params.has("audit"),
+    auditLog: [] as string[],
     /** run n frames at exactly 1/60 s each; draw every `every`-th frame and always the last */
     advance(n: number, every = 1) {
       for (let i = 0; i < n; i++) {

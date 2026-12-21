@@ -1,5 +1,5 @@
 /** Drawing: the presentation half of pup/game.py, on PixiJS. It only reads the game state. */
-import { AlphaFilter, ColorMatrixFilter, type Graphics, Rectangle, type Renderer as PixiRenderer, Texture } from "pixi.js";
+import { AlphaFilter, ColorMatrixFilter, type Graphics, Rectangle, type Renderer as PixiRenderer, type StrokeStyle, Texture } from "pixi.js";
 import { Cat, Pig, Puppy, Sheep } from "../core/actors";
 import { type RGB, SH, SW } from "../core/config";
 import { LEAF_COLORS, type Particle } from "../core/fx";
@@ -70,6 +70,18 @@ interface Item {
   d: number;
   l: number;
   draw: () => void;
+}
+
+/**
+ * Stroke an arc as its own sub-path. PixiJS joins arc() to the path's current point, and
+ * after a fill() or stroke() that point comes from Point.shared (a global scratch point, so any
+ * stale value) or, after an arc, from the wrong fields. Without this moveTo, an arc drawn after
+ * a filled circle grew a straight line from wherever that stale point was, often across the screen.
+ */
+export function arcStroke(g: Graphics, cx: number, cy: number, r: number, a0: number, a1: number, style: StrokeStyle): void {
+  g.moveTo(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r)
+    .arc(cx, cy, r, a0, a1)
+    .stroke(style);
 }
 
 /** Inner stroke of `w` pixels, like pygame's width argument. */
@@ -735,7 +747,9 @@ export class Renderer {
     const [dx, dy] = kind === "v" ? [0, 0.5] : [0.5, 0];
     const [ax, ay, bx, by] = [mx - dx, my - dy, mx + dx, my + dy];
     const z = Math.trunc(this.game.t * 20) % 2 ? 0.2 : 0.34;
-    const g = this.p.gfx();
+    const [e0x, e0y] = toScreen(ax, ay, z);
+    const [e1x, e1y] = toScreen(bx, by, z);
+    const g = this.p.gfx([Math.min(e0x, e1x) - ox - 6, Math.min(e0y, e1y) - oy - 6, Math.abs(e1x - e0x) + 12, Math.abs(e1y - e0y) + 12]);
     for (let i = 0; i < 6; i++) {
       const k = i / 5;
       const q = toScreen(ax + (bx - ax) * k, ay + (by - ay) * k, z);
@@ -803,7 +817,7 @@ export class Renderer {
       const a2 = (a * 0.5) / 255;
       const both = 1 - (1 - a1) * (1 - a2);
       const c = rgbHex(col);
-      const g = this.p.gfx();
+      const g = this.p.gfx([Math.min(...xs) - 2, Math.min(...ys) - 2, Math.max(...xs) - Math.min(...xs) + 4, Math.max(...ys) - Math.min(...ys) + 4]);
       // the outer band, then the inner fan (pygame overwrote pixels, so the two never blend)
       const band = [...loc.slice(1), ...near.slice(1).reverse()].flat();
       g.poly(band).fill({ color: c, alpha: Math.trunc(a1 * 255) / 255 });
@@ -824,7 +838,7 @@ export class Renderer {
       const a = Math.trunc(255 * (1 - t));
       const cx = q.x - ox;
       const cy = q.y - oy + 16;
-      const g = this.p.gfx();
+      const g = this.p.gfx([cx - r - 4, cy - r / 2 - 4, 2 * r + 8, r + 8]);
       g.ellipse(cx, cy, r, r / 2).stroke({ width: Math.max(1, Math.trunc(5 * (1 - t))), color: 0xffffff, alignment: IN });
       if (a > 60) g.ellipse(cx, cy, r * 0.8, (r / 2) * 0.8).stroke({ width: 2, color: 0xfff0b4, alignment: IN });
     }
@@ -865,11 +879,11 @@ export class Renderer {
           this.p.sprite(this.fxStar.tex, x + Math.cos(a) * 16 - 7, y + 14 + Math.sin(a) * 6 - 7);
         }
       } else if (cat.awareness > 0.05 && (cat.state === "patrol" || cat.state === "sit" || cat.state === "sleep")) {
-        const g = this.p.gfx();
+        const g = this.p.gfx([x - 16, y - 10, 32, 32]);
         g.circle(x, y + 6, 13).fill(0x281e28);
         g.circle(x, y + 6, 11).fill(0xffffff);
         const col = rgbHex([255, Math.trunc(210 - 150 * cat.awareness), 60]);
-        g.arc(x, y + 6, 11 - 2.5, -(Math.PI / 2 + 2 * Math.PI * cat.awareness), -Math.PI / 2).stroke({ width: 5, color: col });
+        arcStroke(g, x, y + 6, 11 - 2.5, -(Math.PI / 2 + 2 * Math.PI * cat.awareness), -Math.PI / 2, { width: 5, color: col });
         this.blitText("?", 14, [x, y + 6], "center", { color: [90, 70, 90], outline: null });
       }
     }
@@ -906,10 +920,10 @@ export class Renderer {
     const ready = 1 - p.barkCd / 5.0;
     const cx = SW - 50;
     const cy = 46;
-    g = P.gfx();
+    g = P.gfx([cx - 30, cy - 30, 60, 60]);
     g.circle(cx, cy, 26).fill(0x14101e);
     const col = ready >= 1 ? 0xffd650 : 0x968c78;
-    if (ready < 1) g.arc(cx, cy, 24 - 2.5, -(Math.PI / 2 + 2 * Math.PI * ready), -Math.PI / 2).stroke({ width: 5, color: col });
+    if (ready < 1) arcStroke(g, cx, cy, 24 - 2.5, -(Math.PI / 2 + 2 * Math.PI * ready), -Math.PI / 2, { width: 5, color: col });
     else {
       const pulse = 1 + 0.08 * Math.sin(game.t * 6);
       g.circle(cx, cy, Math.trunc(24 * pulse)).stroke({ width: 4, color: col, alignment: IN });
@@ -950,7 +964,7 @@ export class Renderer {
           [-2.5, 14],
         ] as [number, number][]
       ).flatMap(([a, r]) => [ex + Math.cos(ang + a) * r * pulse, ey + Math.sin(ang + a) * r * pulse]);
-      const ga = P.gfx();
+      const ga = P.gfx([ex - 30, ey - 30, 60, 60]);
       ga.poly(pts).fill(0xffe678);
       ga.poly(pts).stroke({ width: 2, color: 0x462828 });
       const dist = Math.trunc(wdist(p.x, p.y, game.level.doorPos[0], game.level.doorPos[1]));

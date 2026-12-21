@@ -26,14 +26,19 @@ interface Hooks {
     caught(c: unknown): void;
   };
   paused: boolean;
+  auditing: boolean;
+  auditLog: string[];
   advance(n: number, every?: number): void;
   key(code: string): void;
   hold(code: string, on: boolean): void;
 }
 
 const errors: string[] = [];
+let current: Page | null = null;
 
 async function boot(page: Page, query = "seed=1&manual=1") {
+  current = page;
+  query += "&audit=1"; // every drawn frame checks that no shape strays outside its area
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
@@ -72,9 +77,11 @@ async function colourful(page: Page, png: Buffer) {
 
 test.beforeEach(() => {
   errors.length = 0;
+  current = null;
 });
-test.afterEach(() => {
+test.afterEach(async () => {
   expect(errors, "no errors in the page").toEqual([]);
+  if (current) expect(await run(current, (h) => h.auditLog), "no stray lines or shapes").toEqual([]);
 });
 
 test("title screen draws the demo garden", async ({ page }) => {
@@ -214,4 +221,55 @@ test("a long autopilot run stays error-free (1 minute of game time, level 6)", a
   for (let i = 0; i < 6; i++) await run(page, (h) => h.advance(600, 6));
   expect(["play", "home", "results", "gameover"]).toContain(await run(page, (h) => h.game.state));
   await shot(page, "50_soak_level6");
+});
+
+test("no stray lines: awareness rings, bark cooldown, cones, rings and the iris, every time of day", async ({ page }) => {
+  await boot(page, "seed=5&manual=1");
+  for (let lvl = 1; lvl <= 5; lvl++) {
+    await run(
+      page,
+      (h, l: number) => {
+        const g = h.game as unknown as {
+          startLevel(n: number): void;
+          state: string;
+          iris: number;
+          autoplay: boolean;
+          puppy: { x: number; y: number; barkCd: number };
+          cats: { x: number; y: number; state: string; awareness: number; path: unknown[]; timer: number }[];
+          nearT: number;
+        };
+        g.startLevel(l);
+        g.state = "play";
+        g.iris = 1;
+        g.autoplay = false;
+        g.puppy.barkCd = 2.5; // the HUD's cooldown arc
+        // a ring of suspicious cats around the puppy: each draws an awareness arc and a cone
+        g.cats.slice(0, 8).forEach((c, i) => {
+          const a = (i / 8) * Math.PI * 2;
+          c.x = (g.puppy.x + Math.cos(a) * 3 + 168) % 168;
+          c.y = (g.puppy.y + Math.sin(a) * 3 + 168) % 168;
+          c.state = "patrol";
+          c.awareness = 0.2 + 0.1 * i;
+          c.path = [];
+          c.timer = 99;
+        });
+        g.nearT = 0;
+      },
+      lvl,
+    );
+    for (let k = 0; k < 4; k++) {
+      await run(page, (h) => {
+        for (const c of (h.game as unknown as { cats: { awareness: number; state: string }[] }).cats.slice(0, 8)) {
+          c.awareness = Math.min(0.9, Math.max(0.1, c.awareness));
+          if (c.state !== "sleep") c.state = "patrol";
+        }
+        h.advance(15);
+      });
+    }
+    await shot(page, `60_rings_level${lvl}`);
+    // home and the iris closing around the cottage, where the stray line was seen
+    await run(page, (h) => h.game.arriveHome());
+    await run(page, (h) => h.advance(60 * 4, 2));
+    await shot(page, `61_iris_level${lvl}`);
+  }
 });
