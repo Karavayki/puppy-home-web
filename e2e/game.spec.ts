@@ -51,20 +51,23 @@ async function shot(page: Page, name: string) {
   return buf;
 }
 
-/** The canvas shows a real picture: many distinct colours, not a blank or one-colour screen. */
-async function colourful(page: Page) {
-  return page.evaluate(() => {
-    const src = document.querySelector("#game canvas") as HTMLCanvasElement;
+/** The picture is real: many distinct colours, not a blank or one-colour screen.
+ * Counts colours in the PNG screenshot (WebGL canvases can't be read back after they are shown). */
+async function colourful(page: Page, png: Buffer) {
+  return page.evaluate(async (b64) => {
+    const im = new Image();
+    im.src = `data:image/png;base64,${b64}`;
+    await im.decode();
     const c = document.createElement("canvas");
     c.width = 256;
     c.height = 160;
     const g = c.getContext("2d")!;
-    g.drawImage(src, 0, 0, 256, 160);
+    g.drawImage(im, 0, 0, 256, 160);
     const d = g.getImageData(0, 0, 256, 160).data;
     const seen = new Set<number>();
     for (let i = 0; i < d.length; i += 4) seen.add(((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3));
     return seen.size;
-  });
+  }, png.toString("base64"));
 }
 
 test.beforeEach(() => {
@@ -78,8 +81,7 @@ test("title screen draws the demo garden", async ({ page }) => {
   await boot(page);
   await run(page, (h) => h.advance(90));
   expect(await run(page, (h) => h.game.state)).toBe("title");
-  await shot(page, "00_title");
-  expect(await colourful(page)).toBeGreaterThan(200);
+  expect(await colourful(page, await shot(page, "00_title"))).toBeGreaterThan(200);
 });
 
 test("Enter starts the intro, then play", async ({ page }) => {
@@ -109,8 +111,7 @@ test("every time of day plays and draws (autopilot, 6 s per level)", async ({ pa
     );
     await run(page, (h) => h.advance(360, 3));
     const name = await run(page, (h) => h.game.phase.name.replace(" ", ""));
-    await shot(page, `1${lvl}_level${lvl}_${name}`);
-    expect(await colourful(page)).toBeGreaterThan(lvl >= 4 ? 60 : 200);
+    expect(await colourful(page, await shot(page, `1${lvl}_level${lvl}_${name}`))).toBeGreaterThan(lvl >= 4 ? 60 : 200);
   }
 });
 
@@ -126,6 +127,7 @@ test("results and game over screens", async ({ page }) => {
   await run(page, (h) => h.advance(60 * 4, 4));
   expect(await run(page, (h) => h.game.state)).toBe("results");
   await shot(page, "20_results");
+  await run(page, (h) => h.advance(60, 4)); // Enter works once the results have shown for 1.2 s
   await page.keyboard.press("Enter");
   expect(await run(page, (h) => [h.game.state, h.game.levelNum])).toEqual(["intro", 2]);
   await run(page, (h) => h.advance(150, 5));
