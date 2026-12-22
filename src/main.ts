@@ -2,6 +2,8 @@
 import { Application } from "pixi.js";
 import { SH, SW } from "./core/config";
 import { CONFIRM, Game, type Storage } from "./core/game";
+import { localMuteStore } from "./audio/board";
+import { measureSound, Sfx } from "./audio/sfx";
 import { Atlas } from "./render/atlas";
 import { Renderer } from "./render/renderer";
 import { loadFont } from "./render/text";
@@ -77,9 +79,44 @@ async function main() {
   }
   if (params.has("autoplay")) game.autoplay = true;
 
+  // --- sound ---------------------------------------------------------
+  const sfx = new Sfx(localMuteStore());
+  const muteBtn = document.getElementById("mute") as HTMLButtonElement;
+  const showMute = () => {
+    // a little speaker: sound waves when on, a cross when off
+    muteBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>' +
+      (sfx.muted
+        ? '<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+        : '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>') +
+      "</svg>";
+    muteBtn.setAttribute("aria-pressed", String(sfx.muted));
+    muteBtn.setAttribute("aria-label", sfx.muted ? "Sound off (M)" : "Sound on (M)");
+    muteBtn.title = muteBtn.getAttribute("aria-label")!;
+  };
+  const toggleMute = () => {
+    sfx.unlock();
+    sfx.toggleMute();
+    showMute();
+  };
+  muteBtn.hidden = false;
+  showMute();
+  muteBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+  muteBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleMute();
+    muteBtn.blur();
+  });
+  // browsers start audio only after a key press or a tap
+  for (const ev of ["keydown", "pointerdown"]) window.addEventListener(ev, () => sfx.unlock(), { capture: true });
+
   // --- input ---------------------------------------------------------
   const held = new Set<string>();
   window.addEventListener("keydown", (e) => {
+    if (e.code === "KeyM") {
+      if (!e.repeat) toggleMute();
+      return;
+    }
     if (GAME_KEYS.has(e.code)) e.preventDefault();
     if (e.code === "F11") {
       e.preventDefault();
@@ -106,6 +143,7 @@ async function main() {
   const frame = (dt: number) => {
     const t0 = performance.now();
     game.update(dt, held);
+    sfx.drain(game.sounds);
     const t1 = performance.now();
     renderer.draw(game);
     if (hooks.auditing) for (const v of renderer.p.audit()) if (hooks.auditLog.length < 50) hooks.auditLog.push(`t=${game.t.toFixed(2)} ${game.state}: ${v}`);
@@ -125,10 +163,15 @@ async function main() {
     /** when true, every drawn frame checks that each Graphics stays inside its declared area */
     auditing: params.has("audit"),
     auditLog: [] as string[],
+    sfx,
+    measureSound,
     /** run n frames at exactly 1/60 s each; draw every `every`-th frame and always the last */
     advance(n: number, every = 1) {
       for (let i = 0; i < n; i++) {
-        if (every > 1 && i % every !== 0 && i !== n - 1) game.update(1 / 60, held);
+        if (every > 1 && i % every !== 0 && i !== n - 1) {
+          game.update(1 / 60, held);
+          sfx.drain(game.sounds);
+        }
         else frame(1 / 60);
       }
     },

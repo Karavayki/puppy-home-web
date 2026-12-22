@@ -1092,7 +1092,7 @@ export class Renderer {
     this.blitText(
       this.touch
         ? "Pad moves · Bark stuns cats · Jump (bounce off pigs!) · never land in a trough · II pauses"
-        : "Arrows/WASD move · Space bark · Shift jump (bounce off pigs!) · never land in a trough · P pause",
+        : "Arrows/WASD move · Space bark · Shift jump (bounce off pigs!) · never land in a trough · P pause · M sound",
       15,
       [SW / 2, SH - 62],
       "center",

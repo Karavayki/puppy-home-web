@@ -17,11 +17,41 @@ PNG atlas, and the game rules are a line-by-line port of the Python code.
     npm run build        # static site in dist/
     npm run preview      # serve dist/ at http://localhost:4173
 
-Controls: arrows/WASD move · Space bark (stuns nearby cats) · Shift/X jump · P pause · F3 debug ·
+Controls: arrows/WASD move · Space bark (stuns nearby cats) · Shift/X jump · P pause · M sound on/off · F3 debug ·
 F11 or double-click for full screen. On phones and tablets an on-screen pad appears (hold the
 arrows to walk, Bark, Jump, II to pause; tap the game to start or go on).
 
-The best score is kept in the browser's local storage.
+The best score and the sound on/off choice are kept in the browser's local storage.
+
+### Sound
+
+Small, soft sound effects, made in the browser with the Web Audio API (no sound files, so
+nothing to license). Each one is short, its pitch wanders a little so repeats don't grate,
+repeats of the same sound are spaced out, and only a few may start at once. The speaker button
+at the top, or M, turns sound off and on. Browsers start audio only after the first key press
+or tap. The game logic only queues what happened (`src/core/sounds.ts`); `src/audio/` decides
+how it sounds.
+
+| Moment | Sound |
+| --- | --- |
+| Bark | a little "yip" (sometimes "yip-yip"); twinkling stars if it stuns a cat |
+| Jump | a soft rising "hup" |
+| Bouncing off a pig, a cat or the ground | a springy boing |
+| Bone | three rising chimes, a step higher with each bone; a longer run for the fifth |
+| Electric fence | a soft fizz (a smaller one when a cat or pig gets zapped) |
+| Gate | a wooden click-clack |
+| Caught by a cat | a small sad "aw-aww" |
+| Sheep pinball | "meh!", a little higher with every sheep in the chain |
+| A cat spots you | "mew?" |
+| Cats hissing at each other | a quiet hiss |
+| A sleepy cat woken up | "mrrp?" |
+| Landing on a cat | a grumpy "mrraow!" |
+| Pig | two snorts |
+| Trough | a splash and a bloop |
+| Start, pause, go on | a two-note chime, soft blips |
+| Home | a happy arpeggio, then "ding-dong" at the door |
+| Results | a chime for each star, a sparkle for the extra heart |
+| Game over | a gentle three-note "oh well" |
 
 ## How it is built
 
@@ -80,6 +110,7 @@ build artifact. `tools/side_by_side.py` puts them next to the original game's sc
 - The odd glint on a bone is decided in the update step, not while drawing.
 - Esc on the title screen does nothing (a web page can't quit). F11 or double-click toggles full screen.
 - Touch controls are new.
+- Sound effects are new (the original is silent).
 
 ## Hosting on GitHub Pages
 

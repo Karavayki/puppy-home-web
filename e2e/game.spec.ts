@@ -28,6 +28,8 @@ interface Hooks {
   paused: boolean;
   auditing: boolean;
   auditLog: string[];
+  sfx: { played: string[]; muted: boolean; ctx: { state: string } | null };
+  measureSound(name: string, step?: number): Promise<{ peak: number; rms: number; audible: number; length: number }>;
   advance(n: number, every?: number): void;
   key(code: string): void;
   hold(code: string, on: boolean): void;
@@ -272,4 +274,57 @@ test("no stray lines: awareness rings, bark cooldown, cones, rings and the iris,
     await run(page, (h) => h.advance(60 * 4, 2));
     await shot(page, `61_iris_level${lvl}`);
   }
+});
+
+const ALL_SOUNDS = [
+  "bark", "stun", "jump", "boing", "zap", "gate", "bone", "bone5", "caught", "baa", "spotted", "hiss", "mrrp",
+  "mrraow", "oink", "zapSmall", "splash", "start", "pause", "unpause", "home", "inside", "star", "extraLife", "gameover",
+];
+
+test("every sound renders in the browser: audible, soft and short", async ({ page }) => {
+  await boot(page, "seed=1&manual=1");
+  const res = (await page.evaluate(async (names) => {
+    const h = (window as unknown as { __puppy: Hooks }).__puppy;
+    const out: Record<string, { peak: number; rms: number; audible: number; length: number }> = {};
+    for (const n of names) out[n] = await h.measureSound(n, 2);
+    return out;
+  }, ALL_SOUNDS)) as Record<string, { peak: number; rms: number; audible: number; length: number }>;
+  fs.writeFileSync(`${OUT}/sounds.json`, JSON.stringify(res, null, 1));
+  for (const n of ALL_SOUNDS) {
+    const m = res[n];
+    expect(m.peak, `${n} is audible`).toBeGreaterThan(0.01);
+    expect(m.peak, `${n} is soft`).toBeLessThan(0.6);
+    expect(m.audible, `${n} is short`).toBeLessThan(1.7);
+  }
+});
+
+test("sounds play on real key presses, and M mutes them (remembered after a reload)", async ({ page }) => {
+  await boot(page, "seed=2&manual=1&level=2&state=play");
+  const mute = page.locator("#mute");
+  await expect(mute).toBeVisible();
+  await expect(mute).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Space"); // bark: also the gesture that lets audio start
+  await run(page, (h) => h.advance(2));
+  expect(await run(page, (h) => h.sfx.played)).toContain("bark");
+  await expect.poll(() => run(page, (h) => h.sfx.ctx?.state ?? "none"), { timeout: 5000 }).toBe("running");
+  await page.keyboard.press("ShiftLeft");
+  await run(page, (h) => h.advance(3));
+  expect(await run(page, (h) => h.sfx.played)).toContain("jump");
+
+  await page.keyboard.press("KeyM");
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+  const before = (await run(page, (h) => h.sfx.played.length)) as number;
+  await run(page, (h) => h.advance(400)); // bark cooldown passes
+  await page.keyboard.press("Space");
+  await run(page, (h) => h.advance(3));
+  expect(await run(page, (h) => h.sfx.played.length)).toBe(before);
+  expect(await page.evaluate(() => localStorage.getItem("puppy-home-muted"))).toBe("1");
+
+  await page.reload();
+  await page.waitForFunction(() => document.body.classList.contains("ready"), null, { timeout: 120_000 });
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
+  await mute.click();
+  await expect(mute).toHaveAttribute("aria-pressed", "false");
+  expect(await page.evaluate(() => localStorage.getItem("puppy-home-muted"))).toBe("0");
+  await page.screenshot({ path: `${OUT}/70_mute_button.png` });
 });

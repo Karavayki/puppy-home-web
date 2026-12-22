@@ -9,6 +9,7 @@
 import { Autopilot } from "./autopilot";
 import { Cat, Flock, Pig, Puppy, Sheep, type Personality } from "./actors";
 import { ACTIVE_R, PHASES, type Phase, SH, SW, type RGB } from "./config";
+import { MAX_QUEUED, type SoundCue, type SoundName } from "./sounds";
 import { FX } from "./fx";
 import { Rng } from "./rng";
 import {
@@ -129,6 +130,9 @@ export class Game {
   smokeT = 0;
   ambientT = 0;
   results: Results | null = null;
+  /** sound cues for the audio layer (see sounds.ts); drained by the page every frame */
+  sounds: SoundCue[] = [];
+  private starsSounded = 0;
   grid = new Map<string, number[]>();
   private visKey = "";
   private vis = new Map<StaticKind, VisItem[]>();
@@ -230,6 +234,19 @@ export class Game {
     return toScreen(ix, iy, z);
   }
 
+  /** Queue a sound. `sx` is the world screen x of what made it, for stereo position. */
+  sound(name: SoundName, sx: number | null = null, step = 0): void {
+    let pan = 0;
+    if (sx !== null) pan = Math.max(-1, Math.min(1, ((sx - this.cam[0]) / SW) * 2 - 1)) * 0.6;
+    if (this.sounds.length >= MAX_QUEUED) this.sounds.shift();
+    this.sounds.push({ name, pan, step });
+  }
+
+  /** Sounds of the world itself: only while really playing, never in the title screen's demo. */
+  worldSound(name: SoundName, sx: number | null = null, step = 0): void {
+    if (this.state === "play" && !this.demo) this.sound(name, sx, step);
+  }
+
   onScreen(sx: number, sy: number, cam: readonly [number, number], margin = 120): boolean {
     return -margin < sx - cam[0] && sx - cam[0] < SW + margin && -margin < sy - cam[1] && sy - cam[1] < SH + margin;
   }
@@ -243,13 +260,22 @@ export class Game {
       return;
     }
     const st = this.state;
-    if (st === "title" && CONFIRM.includes(k)) this.newGame();
+    if (st === "title" && CONFIRM.includes(k)) {
+      this.newGame();
+      this.sound("start");
+    }
     else if (st === "play") {
       if (k === "Space" && !this.autoplay) this.doBark();
       else if (JUMP.includes(k) && !this.autoplay) this.puppy.tryJump();
-      else if (k === "KeyP" || k === "Escape") this.state = "paused";
+      else if (k === "KeyP" || k === "Escape") {
+        this.state = "paused";
+        this.sound("pause");
+      }
     } else if (st === "paused") {
-      if (k === "KeyP" || k === "Escape" || k === "Enter") this.state = "play";
+      if (k === "KeyP" || k === "Escape" || k === "Enter") {
+        this.state = "play";
+        this.sound("unpause");
+      }
       else if (k === "KeyQ") {
         this.state = "title";
         this.startLevel(1, true);
@@ -258,6 +284,7 @@ export class Game {
       this.startLevel(this.levelNum + 1);
       this.state = "intro";
       this.stateT = 0;
+      this.sound("start");
     } else if (st === "gameover" && CONFIRM.includes(k) && this.stateT > 1.5) {
       this.state = "title";
       this.startLevel(1, true);
@@ -282,6 +309,8 @@ export class Game {
         this.fx.starsBurst(cx, cy);
       } else if (d < 4.2) cat.hearBark(p);
     }
+    this.worldSound("bark", sx);
+    if (stunned) this.worldSound("stun", sx, stunned);
     this.log.push([this.t, "bark", stunned]);
   }
 
@@ -354,6 +383,7 @@ export class Game {
         p.visible = false;
         const [hx, hy] = this.scr(this.level.doorPos[0], this.level.doorPos[1], 0.6);
         this.fx.hearts(hx, hy, 10);
+        this.sound("inside", hx);
       }
       p.animT += dt;
       this.fx.update(dt);
@@ -365,6 +395,15 @@ export class Game {
         this.stateT = 0;
       }
       return;
+    }
+    if (st === "results" && this.results) {
+      // one chime per star, in time with the stars popping in on the results panel
+      const R = this.results;
+      while (this.starsSounded < R.stars && this.stateT > 0.3 + this.starsSounded * 0.35) {
+        this.starsSounded++;
+        this.sound("star", null, this.starsSounded);
+        if (this.starsSounded === 3 && R.extraLife) this.sound("extraLife");
+      }
     }
     if (st === "results" || st === "gameover") {
       this.fx.update(dt);
@@ -419,17 +458,21 @@ export class Game {
         this.shake = Math.max(this.shake, 7);
         this.flashCol = [140, 200, 255];
         this.flash = 0.6;
+        this.worldSound("zap", sx);
         this.log.push([this.t, "zap"]);
       } else if (ev === "jump") {
         const [sx, sy] = toScreen(p.ux, p.uy);
         this.fx.puff(sx, sy + 2, 3, 10);
+        this.worldSound("jump", sx);
       } else if (ev === "gate") {
         const [sx, sy] = toScreen(p.ux, p.uy);
         this.fx.puff(sx, sy, 1);
+        this.worldSound("gate", sx);
       } else if ((ev === "boing" || ev === "hop") && !p.chain.length && p.chainTarget === null) {
         const [sx, sy] = toScreen(p.ux, p.uy, 0.3);
         this.fx.textPop(sx, sy - 30, "BOING!", [255, 190, 220], 22);
         this.fx.puff(sx, sy + 10, 6, 16);
+        this.worldSound("boing", sx);
       } else if (ev === "trough" && !demo) {
         this.splash(p.x, p.y);
         this.gameOver("Splash! Into the pig trough!");
@@ -471,6 +514,7 @@ export class Game {
         p.eatBone();
         this.fx.textPop(sx, sy - 70, "zoom!", [255, 220, 120], 18);
         if (this.bonesGot === 5) this.fx.textPop(sx, sy - 46, "5 bones!", [150, 240, 255], 24);
+        this.worldSound(this.bonesGot === 5 ? "bone5" : "bone", sx, this.bonesGot);
       }
     }
     // the odd glint on a bone (pygame did this while drawing)
@@ -484,16 +528,22 @@ export class Game {
     for (const cat of this.active) {
       cat.update(dt, this.level, p);
       for (const ev of cat.events) {
-        if (ev === "alert") this.log.push([this.t, "spotted"]);
+        if (ev === "alert") {
+          this.log.push([this.t, "spotted"]);
+          this.worldSound("spotted", this.scr(cat.x, cat.y)[0]);
+        }
         else if (ev === "hiss") {
           const [cx, cy] = this.scr(cat.x, cat.y, 0.9 * cat.size);
           this.fx.textPop(cx, cy - 10, "HSSS!", [255, 150, 120], 16);
+          this.worldSound("hiss", cx);
         } else if (ev === "groggy") {
           const [cx, cy] = this.scr(cat.x, cat.y, 1.0);
           this.fx.textPop(cx, cy - 10, "?!", [255, 240, 160], 22);
+          this.worldSound("mrrp", cx);
         } else if (ev === "boing") {
           const [cx, cy] = this.scr(cat.x, cat.y, 0.3);
           this.fx.textPop(cx, cy - 30, "boing", [255, 190, 220], 18);
+          this.worldSound("boing", cx, 1);
         } else if (ev === "trough") {
           this.splash(cat.x, cat.y);
           const [cx, cy] = this.scr(cat.x, cat.y, 0.3);
@@ -503,6 +553,7 @@ export class Game {
           const [cx, cy] = this.scr(cat.x, cat.y, 0.3);
           this.fx.zap(cx, cy);
           this.fx.textPop(cx, cy - 40, "BZZT!", [150, 220, 255], 20);
+          this.worldSound("zapSmall", cx);
           this.log.push([this.t, "cat_zap"]);
         }
       }
@@ -551,6 +602,7 @@ export class Game {
     this.flashCol = [255, 60, 60];
     const [sx, sy] = toScreen(p.ux, p.uy, 0.5);
     this.fx.starsBurst(sx, sy, 8);
+    if (this.lives > 0) this.worldSound("caught", sx);
     for (const c of this.active) if (c.state === "chase" || c.state === "alert" || c === cat) c.startle();
     cat.ignore = 3.5;
     this.log.push([this.t, "caught", this.lives]);
@@ -563,6 +615,7 @@ export class Game {
     this.stateT = 0;
     this.puppy.hurtT = 99;
     this.log.push([this.t, "gameover", msg]);
+    if (!this.demo) this.sound("gameover");
     if (this.score > this.best) {
       this.best = this.score;
       this.storage.saveBest(this.best);
@@ -578,6 +631,7 @@ export class Game {
     }
     this.fx.rippleAt(sx, sy);
     this.shake = Math.max(this.shake, 6);
+    this.worldSound("splash", sx);
   }
 
   /** Coming down on a cat's back: boing-boing-boing, and now that cat is furious. */
@@ -594,6 +648,7 @@ export class Game {
         cat.trampled();
         const [sx, sy] = this.scr(cat.x, cat.y, 0.6);
         this.fx.textPop(sx, sy - 20, "MRRAOW!", [255, 120, 100], 20);
+        this.worldSound("mrraow", sx);
         this.fx.starsBurst(sx, sy, 5);
         this.log.push([this.t, "trampled_cat"]);
         return;
@@ -620,6 +675,8 @@ export class Game {
           const [sx, sy] = this.scr(pig.x, pig.y, 0.3);
           this.fx.zap(sx, sy);
           this.fx.textPop(sx, sy - 40, "BZZT! oink!", [150, 220, 255], 18);
+          this.worldSound("zapSmall", sx);
+          this.worldSound("oink", sx, 1);
         }
       }
       pig.events.length = 0;
@@ -654,6 +711,7 @@ export class Game {
     this.fx.textPop(sx, sy - 10, word, [255, 255, 255], 18 + Math.min(10, this.sheepCombo * 2));
     this.fx.textPop(sx + 24, sy - 34, `+${gain}`, [255, 230, 130], 16);
     this.fx.puff(sx, sy + 20, 5, 14);
+    this.worldSound("baa", sx, this.sheepCombo);
     this.shake = Math.max(this.shake, 2 + this.sheepCombo);
     if (!p.chain.length) this.fx.textPop(sx, sy - 60, `SHEEP x${this.sheepCombo}!`, [255, 200, 120], 26);
   }
@@ -772,6 +830,7 @@ export class Game {
           return;
         }
         this.fx.textPop(sx, sy - 18, "oink!", [255, 170, 190], 16);
+        this.worldSound("oink", sx);
         if (pig.state === "sleep") pig.wake();
         else pig.sleep();
         who.bounceOffPig();
@@ -807,6 +866,8 @@ export class Game {
     const [hx, hy] = this.scr(this.level.doorPos[0], this.level.doorPos[1], 0.8);
     this.fx.confetti(hx, hy - 30, 90);
     this.fx.hearts(hx, hy, 8);
+    this.sound("home", hx);
+    this.starsSounded = 0;
     const homeBonus = 500 + 100 * this.levelNum;
     const timeBonus = Math.max(0, Math.trunc(120 - this.levelTime)) * 5;
     const nohit = this.hits === 0 ? 300 : 0;
