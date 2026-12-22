@@ -1,8 +1,11 @@
 # Puppy Finds Home (browser edition)
 
-A browser port of [Puppy Finds Home](https://github.com/Karavayki/puppy-home), the isometric
-pygame game: a little puppy crosses an endless-feeling, wrapping garden to reach its cottage
-while dodging cats. Written in TypeScript with [PixiJS](https://pixijs.com/) (WebGL) and
+**Play it at https://karavayki.github.io/puppy-home-web/**: guide a little puppy across an
+endless-feeling, wrapping garden to its cottage while dodging cats (keyboard is best; phones and
+tablets get on-screen controls).
+
+This is a browser port of [Puppy Finds Home](https://github.com/Karavayki/puppy-home), the
+isometric pygame game. Written in TypeScript with [PixiJS](https://pixijs.com/) (WebGL) and
 [Vite](https://vite.dev/). The build is plain static files, so it can be hosted anywhere,
 for example GitHub Pages.
 
