@@ -3,7 +3,7 @@ import { SOUND_NAMES, type SoundCue, type SoundName } from "../core/sounds";
 import { type MuteStore, SoundBoard } from "./board";
 import { masterChain, playRecipe } from "./synth";
 
-export const VOLUME = 0.7;
+export const VOLUME = 1.0;
 
 export class Sfx {
   board: SoundBoard;

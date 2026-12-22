@@ -296,6 +296,9 @@ test("every sound renders in the browser: audible, soft and short", async ({ pag
     expect(m.peak, `${n} is soft`).toBeLessThan(0.6);
     expect(m.audible, `${n} is short`).toBeLessThan(1.7);
   }
+  // a balanced mix: no sound drowns out the others or gets lost under them
+  const peaks = ALL_SOUNDS.map((n) => res[n].peak);
+  expect(Math.max(...peaks) / Math.min(...peaks), "loudest vs quietest").toBeLessThan(8);
 });
 
 test("sounds play on real key presses, and M mutes them (remembered after a reload)", async ({ page }) => {

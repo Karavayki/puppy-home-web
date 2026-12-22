@@ -143,8 +143,8 @@ function yip(v: Voice, start: number, k: number): number {
     [0.035, 1060 * p],
     [0.1, 720 * p],
   ];
-  osc(v, { type: "triangle", f, start, dur: 0.11, peak: 0.2, attack: 0.008, filter: { type: "bandpass", f: [[0, 1500 * p]], q: 1.4 } });
-  osc(v, { f, start, dur: 0.1, peak: 0.07, attack: 0.008 });
+  osc(v, { type: "triangle", f, start, dur: 0.11, peak: 0.25, attack: 0.008, filter: { type: "bandpass", f: [[0, 1400 * p]], q: 0.8 } });
+  osc(v, { f, start, dur: 0.1, peak: 0.12, attack: 0.008 });
   return start + 0.11;
 }
 
@@ -174,19 +174,19 @@ export const RECIPES: Record<SoundName, Recipe> = {
   },
   zap(v) {
     // a fuzzy fizz, kept soft: filtered, short, no harsh top
-    osc(v, { type: "square", f: [[0, 110 * v.pitch], [0.22, 80 * v.pitch]], dur: 0.22, peak: 0.07, vibrato: [37, 60], filter: { type: "bandpass", f: [[0, 1700]], q: 1.2 } });
-    noise(v, { dur: 0.16, peak: 0.035, filter: { type: "bandpass", f: [[0, 3200], [0.16, 1800]], q: 1.5 } });
+    osc(v, { type: "square", f: [[0, 110 * v.pitch], [0.22, 80 * v.pitch]], dur: 0.22, peak: 0.12, vibrato: [37, 60], filter: { type: "bandpass", f: [[0, 1700]], q: 1.2 } });
+    noise(v, { dur: 0.16, peak: 0.055, filter: { type: "bandpass", f: [[0, 3200], [0.16, 1800]], q: 1.5 } });
     return 0.22;
   },
   zapSmall(v) {
-    osc(v, { type: "square", f: [[0, 140 * v.pitch], [0.14, 100 * v.pitch]], dur: 0.14, peak: 0.04, vibrato: [41, 60], filter: { type: "bandpass", f: [[0, 1900]], q: 1.2 } });
-    noise(v, { dur: 0.1, peak: 0.02, filter: { type: "bandpass", f: [[0, 3200]], q: 1.5 } });
+    osc(v, { type: "square", f: [[0, 140 * v.pitch], [0.14, 100 * v.pitch]], dur: 0.14, peak: 0.08, vibrato: [41, 60], filter: { type: "bandpass", f: [[0, 1900]], q: 1.2 } });
+    noise(v, { dur: 0.1, peak: 0.04, filter: { type: "bandpass", f: [[0, 3200]], q: 1.5 } });
     return 0.14;
   },
   gate(v) {
     // a wooden click-clack
-    noise(v, { dur: 0.03, peak: 0.08, filter: { type: "bandpass", f: [[0, 2300 * v.pitch]], q: 5 } });
-    noise(v, { start: 0.08, dur: 0.03, peak: 0.06, filter: { type: "bandpass", f: [[0, 1900 * v.pitch]], q: 5 } });
+    noise(v, { dur: 0.03, peak: 0.12, filter: { type: "bandpass", f: [[0, 2300 * v.pitch]], q: 5 } });
+    noise(v, { start: 0.08, dur: 0.03, peak: 0.09, filter: { type: "bandpass", f: [[0, 1900 * v.pitch]], q: 5 } });
     osc(v, { f: [[0, 520 * v.pitch], [0.08, 360 * v.pitch]], dur: 0.08, peak: 0.07 });
     return 0.12;
   },
@@ -194,7 +194,7 @@ export const RECIPES: Record<SoundName, Recipe> = {
     // three rising chimes, starting a little higher with every bone
     const root = 784 * v.pitch;
     const i0 = (Math.max(1, v.step) - 1) % 4;
-    for (let k = 0; k < 3; k++) bell(v, semis(root, PENTA[i0 + k * 2]), k * 0.055, 0.3, 0.085);
+    for (let k = 0; k < 3; k++) bell(v, semis(root, PENTA[i0 + k * 2]), k * 0.055, 0.3, 0.07);
     return 0.11 + 0.3;
   },
   bone5(v) {
@@ -226,11 +226,11 @@ export const RECIPES: Record<SoundName, Recipe> = {
   spotted(v) {
     // "mew?"
     const p = v.pitch;
-    osc(v, { type: "triangle", f: [[0, 520 * p], [0.06, 640 * p], [0.2, 880 * p]], dur: 0.22, peak: 0.1, attack: 0.02, filter: { type: "bandpass", f: [[0, 1500 * p]], q: 1.4 } });
+    osc(v, { type: "triangle", f: [[0, 520 * p], [0.06, 640 * p], [0.2, 880 * p]], dur: 0.22, peak: 0.2, attack: 0.02, filter: { type: "bandpass", f: [[0, 1300 * p]], q: 0.7 } });
     return 0.22;
   },
   hiss(v) {
-    noise(v, { dur: 0.32, peak: 0.035, attack: 0.04, filter: { type: "highpass", f: [[0, 3500]], q: 0.7 } });
+    noise(v, { dur: 0.32, peak: 0.04, attack: 0.04, filter: { type: "highpass", f: [[0, 3500]], q: 0.7 } });
     return 0.32;
   },
   mrrp(v) {
@@ -264,8 +264,8 @@ export const RECIPES: Record<SoundName, Recipe> = {
   oink(v) {
     // two snorts; a zapped pig (step 1) gets one
     const snort = (start: number, k: number) => {
-      osc(v, { type: "square", f: [[0, 150 * v.pitch * k], [0.07, 112 * v.pitch * k]], start, dur: 0.08, peak: 0.09, attack: 0.008, filter: { type: "lowpass", f: [[0, 700]], q: 6 } });
-      noise(v, { start, dur: 0.07, peak: 0.04, filter: { type: "lowpass", f: [[0, 600]] } });
+      osc(v, { type: "square", f: [[0, 150 * v.pitch * k], [0.07, 112 * v.pitch * k]], start, dur: 0.08, peak: 0.05, attack: 0.008, filter: { type: "lowpass", f: [[0, 700]], q: 6 } });
+      noise(v, { start, dur: 0.07, peak: 0.025, filter: { type: "lowpass", f: [[0, 600]] } });
     };
     snort(0, 1);
     if (v.step === 1) return 0.08;
