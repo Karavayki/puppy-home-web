@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Puppy Finds Home: sounds</title>
+    <style>
+      body { font-family: system-ui, sans-serif; background: #1d1729; color: #e8e2f6; margin: 0 auto; max-width: 900px; padding: 24px; }
+      h1 { color: #ffd65a; margin-top: 0; }
+      a { color: #9fd0ff; }
+      table { border-collapse: collapse; width: 100%; margin: 12px 0 28px; }
+      td, th { border-bottom: 1px solid #3a3150; padding: 6px 8px; text-align: left; vertical-align: top; }
+      button { background: #3a3150; color: #fff; border: 1px solid #5a4f74; border-radius: 6px; padding: 4px 10px; margin: 2px; cursor: pointer; }
+      button:hover { background: #4d4268; }
+      .muted { color: #a69cc2; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <h1>Puppy Finds Home: the sounds</h1>
+    <p class="muted">Every sound in the game, with all of its takes. The game picks a different take each time and wobbles the pitch a little. <a href="./">Play the game</a></p>
+    <table id="sounds"><thead><tr><th>Moment</th><th>Takes</th></tr></thead><tbody></tbody></table>
+    <h2>Where the recordings come from</h2>
+    <table id="credits"><thead><tr><th>Recording</th><th>Author</th><th>License</th><th>Clips</th></tr></thead><tbody></tbody></table>
+    <script type="module" src="/src/sounds-page.ts"></script>
+  </body>
+</html>

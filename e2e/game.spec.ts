@@ -4,6 +4,7 @@
  */
 import { expect, type Page, test } from "@playwright/test";
 import * as fs from "node:fs";
+import CLIPS from "../src/audio/clips.json";
 
 const OUT = "e2e-shots";
 fs.mkdirSync(OUT, { recursive: true });
@@ -28,8 +29,8 @@ interface Hooks {
   paused: boolean;
   auditing: boolean;
   auditLog: string[];
-  sfx: { played: string[]; muted: boolean; ctx: { state: string } | null };
-  measureSound(name: string, step?: number): Promise<{ peak: number; rms: number; audible: number; length: number }>;
+  sfx: { played: string[]; takes: string[]; muted: boolean; loaded: number; loadError: string | null; ctx: { state: string } | null };
+  measureSound(name: string, step?: number, take?: number): Promise<{ peak: number; rms: number; audible: number; length: number }>;
   advance(n: number, every?: number): void;
   key(code: string): void;
   hold(code: string, on: boolean): void;
@@ -281,20 +282,25 @@ const ALL_SOUNDS = [
   "mrraow", "oink", "zapSmall", "splash", "start", "pause", "unpause", "home", "inside", "star", "extraLife", "gameover",
 ];
 
+const TUNES = ["home", "gameover", "extraLife"];
+
 test("every sound renders in the browser: audible, soft and short", async ({ page }) => {
   await boot(page, "seed=1&manual=1");
   const res = (await page.evaluate(async (names) => {
     const h = (window as unknown as { __puppy: Hooks }).__puppy;
     const out: Record<string, { peak: number; rms: number; audible: number; length: number }> = {};
     for (const n of names) out[n] = await h.measureSound(n, 2);
+    // every take of the sounds heard most, so a broken clip can't hide behind take 1
+    for (let t = 0; t < 11; t++) out[`bark.${t}`] = await h.measureSound("bark", 1, t);
+    for (let t = 0; t < 4; t++) out[`spotted.${t}`] = await h.measureSound("spotted", 1, t);
+    for (let t = 0; t < 4; t++) out[`mrraow.${t}`] = await h.measureSound("mrraow", 1, t);
     return out;
   }, ALL_SOUNDS)) as Record<string, { peak: number; rms: number; audible: number; length: number }>;
   fs.writeFileSync(`${OUT}/sounds.json`, JSON.stringify(res, null, 1));
-  for (const n of ALL_SOUNDS) {
-    const m = res[n];
+  for (const [n, m] of Object.entries(res)) {
     expect(m.peak, `${n} is audible`).toBeGreaterThan(0.01);
     expect(m.peak, `${n} is soft`).toBeLessThan(0.6);
-    expect(m.audible, `${n} is short`).toBeLessThan(1.7);
+    expect(m.audible, `${n} is short`).toBeLessThan(TUNES.includes(n) ? 3.3 : 1.7);
   }
   // a balanced mix: no sound drowns out the others or gets lost under them
   const peaks = ALL_SOUNDS.map((n) => res[n].peak);
@@ -310,6 +316,16 @@ test("sounds play on real key presses, and M mutes them (remembered after a relo
   await run(page, (h) => h.advance(2));
   expect(await run(page, (h) => h.sfx.played)).toContain("bark");
   await expect.poll(() => run(page, (h) => h.sfx.ctx?.state ?? "none"), { timeout: 5000 }).toBe("running");
+  // all recordings downloaded and decoded
+  await expect.poll(() => run(page, (h) => h.sfx.loaded), { timeout: 20000 }).toBe(Object.keys(CLIPS).length);
+  expect(await run(page, (h) => h.sfx.loadError)).toBeNull();
+  // a second bark uses another recording than the first
+  await run(page, (h) => h.advance(330));
+  await page.keyboard.press("Space");
+  await run(page, (h) => h.advance(2));
+  const barks = ((await run(page, (h) => h.sfx.takes)) as string[]).filter((t) => t.startsWith("bark:"));
+  expect(barks.length).toBeGreaterThanOrEqual(2);
+  expect(barks[barks.length - 1]).not.toBe(barks[barks.length - 2]);
   await page.keyboard.press("ShiftLeft");
   await run(page, (h) => h.advance(3));
   expect(await run(page, (h) => h.sfx.played)).toContain("jump");
@@ -330,4 +346,20 @@ test("sounds play on real key presses, and M mutes them (remembered after a relo
   await expect(mute).toHaveAttribute("aria-pressed", "false");
   expect(await page.evaluate(() => localStorage.getItem("puppy-home-muted"))).toBe("0");
   await page.screenshot({ path: `${OUT}/70_mute_button.png` });
+});
+
+test("the sounds page lists every take and plays them", async ({ page }) => {
+  const errs: string[] = [];
+  page.on("pageerror", (e) => errs.push(String(e)));
+  page.on("console", (m) => {
+    if (m.type() === "error") errs.push(m.text());
+  });
+  await page.goto("./sounds.html");
+  const buttons = page.locator("#sounds button");
+  await expect.poll(() => buttons.count()).toBeGreaterThan(60);
+  await expect(page.locator("#credits tbody tr")).toHaveCount(7);
+  await buttons.first().click();
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${OUT}/71_sounds_page.png`, fullPage: true });
+  expect(errs).toEqual([]);
 });

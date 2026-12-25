@@ -81,6 +81,7 @@ async function main() {
 
   // --- sound ---------------------------------------------------------
   const sfx = new Sfx(localMuteStore());
+  sfx.preload();
   const muteBtn = document.getElementById("mute") as HTMLButtonElement;
   const showMute = () => {
     // a little speaker: sound waves when on, a cross when off

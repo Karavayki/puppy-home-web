@@ -1,0 +1,282 @@
+{
+ "baa1": {
+  "bytes": 6940,
+  "length": 0.79,
+  "source": "oculus/ANMLFarm_Sheep_OS_01.ogg"
+ },
+ "baa2": {
+  "bytes": 6731,
+  "length": 0.777,
+  "source": "oculus/ANMLFarm_Sheep_OS_02.ogg"
+ },
+ "bark1": {
+  "bytes": 3387,
+  "length": 0.34,
+  "source": "fsl/80-CC0-creature-SFX__barking_01.ogg"
+ },
+ "bark2": {
+  "bytes": 3178,
+  "length": 0.32,
+  "source": "fsl/80-CC0-creature-SFX__barking_02.ogg"
+ },
+ "bark3": {
+  "bytes": 3178,
+  "length": 0.317,
+  "source": "oculus/ANMLDog_DogBark_OS_01.ogg"
+ },
+ "bark4": {
+  "bytes": 3387,
+  "length": 0.357,
+  "source": "oculus/ANMLDog_DogBark_OS_02.ogg"
+ },
+ "belltreeE5": {
+  "bytes": 8665,
+  "length": 0.8,
+  "source": "vcsl/BellTree_Hit_E5_rr1_Mid.wav"
+ },
+ "belltreeFs5": {
+  "bytes": 8665,
+  "length": 0.8,
+  "source": "vcsl/BellTree_Hit_F#5_rr1_Mid.wav"
+ },
+ "belltreeGs5": {
+  "bytes": 8665,
+  "length": 0.8,
+  "source": "vcsl/BellTree_Hit_G#5_rr1_Mid.wav"
+ },
+ "boing1": {
+  "bytes": 4850,
+  "length": 0.547,
+  "source": "oculus/TOONBoing_BounceCartoony_OS_01.ogg"
+ },
+ "boing2": {
+  "bytes": 5268,
+  "length": 0.6,
+  "source": "oculus/TOONBoing_BounceCartoony_OS_02.ogg"
+ },
+ "boing3": {
+  "bytes": 7358,
+  "length": 0.85,
+  "source": "oculus/TOONBoing_BounceCartoony_OS_03.ogg"
+ },
+ "boing4": {
+  "bytes": 5268,
+  "length": 0.6,
+  "source": "oculus/TOONBoing_BounceCartoony_OS_04.ogg"
+ },
+ "crunch1": {
+  "bytes": 2760,
+  "length": 0.28,
+  "source": "fsl/80-CC0-creature-SFX__eat_02.ogg"
+ },
+ "crunch2": {
+  "bytes": 2133,
+  "length": 0.19,
+  "source": "fsl/80-CC0-creature-SFX__eat_03.ogg"
+ },
+ "crunch3": {
+  "bytes": 2969,
+  "length": 0.31,
+  "source": "fsl/80-CC0-creature-SFX__eat_04.ogg"
+ },
+ "crunch4": {
+  "bytes": 4223,
+  "length": 0.46,
+  "source": "fsl/80-CC0-creature-SFX__eat_01.ogg"
+ },
+ "door": {
+  "bytes": 4641,
+  "length": 0.497,
+  "source": "oculus/DOORWood_FrontDoorClose_OS_01.ogg"
+ },
+ "glockC6": {
+  "bytes": 12584,
+  "length": 1.2,
+  "source": "vcsl/glock_medium_C6_01.wav"
+ },
+ "glockC7": {
+  "bytes": 12584,
+  "length": 1.2,
+  "source": "vcsl/glock_medium_C7_01.wav"
+ },
+ "glockG5": {
+  "bytes": 12584,
+  "length": 1.2,
+  "source": "vcsl/glock_medium_G5_01.wav"
+ },
+ "glockG6": {
+  "bytes": 12584,
+  "length": 1.2,
+  "source": "vcsl/glock_medium_G6_01.wav"
+ },
+ "levelup": {
+  "bytes": 21727,
+  "length": 2.1,
+  "source": "oculus/MUSCStngr_LevelUpMallet_OS_01.ogg"
+ },
+ "loss": {
+  "bytes": 30608,
+  "length": 3.0,
+  "source": "oculus/MUSCStngr_LossMallet_OS_01.ogg"
+ },
+ "mew1": {
+  "bytes": 3596,
+  "length": 0.37,
+  "source": "fsl/Micro_Pack_-_Cat_Meows__Cat_Meows_-_Feeding_Frenzy.wav"
+ },
+ "mew2": {
+  "bytes": 5268,
+  "length": 0.6,
+  "source": "fsl/Micro_Pack_-_Cat_Meows__Cat_Meows_-_Feeding_Frenzy.wav"
+ },
+ "mew3": {
+  "bytes": 5895,
+  "length": 0.66,
+  "source": "fsl/Micro_Pack_-_Cat_Meows__Cat_Meows_-_Food_Time_12.wav"
+ },
+ "mew4": {
+  "bytes": 6522,
+  "length": 0.75,
+  "source": "fsl/Micro_Pack_-_Cat_Meows__Cat_Meows_-_Food_Time_9.wav"
+ },
+ "mrraow1": {
+  "bytes": 7358,
+  "length": 0.84,
+  "source": "fsl/Micro_Pack_-_Cat_Meows__Cat_Meows_-_Food_Time_4.wav"
+ },
+ "mrraow2": {
+  "bytes": 8612,
+  "length": 1.0,
+  "source": "fsl/Micro_Pack_-_Cat_Meows__Cat_Meows_-_Food_Time_13.wav"
+ },
+ "mrraow3": {
+  "bytes": 6104,
+  "length": 0.69,
+  "source": "fsl/Micro_Pack_-_Cat_Meows__Cat_Meows_-_Feeding_Frenzy.wav"
+ },
+ "mrraow4": {
+  "bytes": 7985,
+  "length": 0.93,
+  "source": "fsl/Micro_Pack_-_Cat_Meows__Cat_Meows_-_Feeding_Frenzy.wav"
+ },
+ "mrrp1": {
+  "bytes": 3178,
+  "length": 0.32,
+  "source": "fsl/Micro_Pack_-_Cat_Meows__Cat_Meows_-_Feeding_Frenzy.wav"
+ },
+ "mrrp2": {
+  "bytes": 3596,
+  "length": 0.37,
+  "source": "fsl/Micro_Pack_-_Cat_Meows__Cat_Meows_-_Feeding_Frenzy.wav"
+ },
+ "oink1": {
+  "bytes": 3805,
+  "length": 0.417,
+  "source": "oculus/ANMLFarm_PigSqueal_OS_01.ogg"
+ },
+ "oink2": {
+  "bytes": 3805,
+  "length": 0.41,
+  "source": "oculus/ANMLFarm_PigSqueal_OS_02.ogg"
+ },
+ "splash1": {
+  "bytes": 5059,
+  "length": 0.56,
+  "source": "fsl/40-cc0-water-splash-slime-sfx__splash_02.ogg"
+ },
+ "splash2": {
+  "bytes": 4014,
+  "length": 0.42,
+  "source": "fsl/40-cc0-water-splash-slime-sfx__splash_06.ogg"
+ },
+ "splash3": {
+  "bytes": 4223,
+  "length": 0.46,
+  "source": "fsl/40-cc0-water-splash-slime-sfx__splash_14.ogg"
+ },
+ "splash4": {
+  "bytes": 4014,
+  "length": 0.42,
+  "source": "fsl/40-cc0-water-splash-slime-sfx__splash_15.ogg"
+ },
+ "tick": {
+  "bytes": 2133,
+  "length": 0.197,
+  "source": "oculus/UIClick_WoodBack_OS_01.ogg"
+ },
+ "tock": {
+  "bytes": 2342,
+  "length": 0.217,
+  "source": "oculus/UIClick_WoodConfirm_OS_01.ogg"
+ },
+ "victory": {
+  "bytes": 26690,
+  "length": 2.6,
+  "source": "oculus/MUSCStngr_VictoryMallet_OS_01.ogg"
+ },
+ "whoosh1": {
+  "bytes": 2133,
+  "length": 0.187,
+  "source": "oculus/WHSH_WhooshSmall_OS_01.ogg"
+ },
+ "whoosh2": {
+  "bytes": 1715,
+  "length": 0.144,
+  "source": "oculus/WHSH_WhooshSmall_OS_02.ogg"
+ },
+ "whoosh3": {
+  "bytes": 2551,
+  "length": 0.24,
+  "source": "oculus/WHSH_WhooshSmall_OS_03.ogg"
+ },
+ "wood1": {
+  "bytes": 2760,
+  "length": 0.263,
+  "source": "fsl/kenney_impactsounds__impactWood_light_000.ogg"
+ },
+ "wood2": {
+  "bytes": 2760,
+  "length": 0.263,
+  "source": "fsl/kenney_impactsounds__impactWood_light_002.ogg"
+ },
+ "wood3": {
+  "bytes": 2760,
+  "length": 0.263,
+  "source": "fsl/kenney_impactsounds__impactWood_light_004.ogg"
+ },
+ "yip1": {
+  "bytes": 2551,
+  "length": 0.25,
+  "source": "oculus/ANMLDog_DogAttention_OS_01.ogg"
+ },
+ "yip2": {
+  "bytes": 2551,
+  "length": 0.26,
+  "source": "oculus/ANMLDog_DogAttention_OS_01.ogg"
+ },
+ "yip3": {
+  "bytes": 2551,
+  "length": 0.26,
+  "source": "oculus/ANMLDog_DogAttention_OS_01.ogg"
+ },
+ "yip4": {
+  "bytes": 2342,
+  "length": 0.23,
+  "source": "oculus/ANMLDog_DogAttention_OS_01.ogg"
+ },
+ "yip5": {
+  "bytes": 2342,
+  "length": 0.22,
+  "source": "oculus/ANMLDog_DogAttention_OS_01.ogg"
+ },
+ "zap1": {
+  "bytes": 3387,
+  "length": 0.352,
+  "source": "fsl/MMRetroArcadeSoundsPack1_0_5__Electric3.ogg"
+ },
+ "zap2": {
+  "bytes": 4223,
+  "length": 0.45,
+  "source": "fsl/MMRetroArcadeSoundsPack1_0_5__Electric2.ogg"
+ }
+}

@@ -4,6 +4,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { COOLDOWN, CROWD_MAX, type MuteStore, PRIORITY, SoundBoard } from "../src/audio/board";
+import * as fs from "node:fs";
+import CLIPS from "../src/audio/clips.json";
+import { creditFor } from "../src/audio/credits";
+import { CLIP_IDS, SOUNDS, TakePicker, takeLength } from "../src/audio/samples";
 import { MAX_LAYER_GAIN, MAX_LENGTH, RECIPES, playRecipe } from "../src/audio/synth";
 import { Game } from "../src/core/game";
 import { MAX_QUEUED, SOUND_NAMES, type SoundCue, type SoundName } from "../src/core/sounds";
@@ -285,37 +289,108 @@ function render(name: SoundName, step = 1, rnd = () => 0.5) {
   return { ctx, length };
 }
 
-describe("every sound is short, soft and fades out", () => {
-  it("there is a sound for every cue", () => {
-    for (const n of SOUND_NAMES) expect(typeof RECIPES[n]).toBe("function");
+const MUSIC: SoundName[] = ["home", "gameover", "extraLife"];
+
+describe("recorded sounds", () => {
+  it("every cue has a sound: recorded takes, or the one made in the browser", () => {
+    for (const n of SOUND_NAMES) {
+      const def = SOUNDS[n];
+      if (def.synth) expect(typeof RECIPES[n]).toBe("function");
+      else for (const step of [0, 1, 2, 5, 9, 30]) expect(def.takes(step).length).toBeGreaterThan(0);
+    }
   });
-  for (const n of SOUND_NAMES) {
-    it(n, () => {
-      for (const step of [1, 3, 9]) {
-        const { ctx, length } = render(n, step);
-        expect(ctx.sources).toBeGreaterThan(0);
-        expect(length).toBeGreaterThan(0.05);
-        expect(length).toBeLessThanOrEqual(MAX_LENGTH);
-        for (const t of ctx.stops) expect(t - 1).toBeLessThanOrEqual(MAX_LENGTH + 0.05);
-        // envelopes: soft peaks, and each one ends near silence (no clicks, no drones)
-        const envs = ctx.gains.filter((g) => g.targets.length >= 3);
-        expect(envs.length).toBeGreaterThan(0);
-        for (const g of envs) {
-          expect(Math.max(...g.targets)).toBeLessThanOrEqual(MAX_LAYER_GAIN);
-          expect(g.last).toBeLessThanOrEqual(0.001);
+  it("sounds that repeat a lot have several different recordings", () => {
+    const want: Partial<Record<SoundName, number>> = { bark: 8, spotted: 4, mrraow: 4, mrrp: 3, caught: 3, splash: 4, jump: 3, boing: 4, gate: 3, bone: 4, stun: 3, oink: 2, baa: 2, zap: 2 };
+    for (const [n, k] of Object.entries(want)) {
+      const takes = SOUNDS[n as SoundName].takes(2);
+      expect(takes.length, n).toBeGreaterThanOrEqual(k!);
+      const firstClips = new Set(takes.map((t) => t.map((l) => l.clip).join("+")));
+      expect(firstClips.size, `${n} takes differ`).toBe(takes.length);
+    }
+  });
+  it("every clip a take names exists, and every clip file is used", () => {
+    const used = new Set<string>();
+    for (const n of SOUND_NAMES)
+      for (const step of [1, 2, 3, 4, 5]) for (const take of SOUNDS[n].takes(step)) for (const l of take) used.add(l.clip);
+    for (const id of used) {
+      expect(CLIP_IDS, id).toContain(id);
+      expect(fs.existsSync(`public/sounds/${id}.mp3`), id).toBe(true);
+    }
+    expect([...used].sort()).toEqual([...CLIP_IDS].sort());
+    expect(fs.readdirSync("public/sounds").sort()).toEqual(CLIP_IDS.map((i) => `${i}.mp3`).sort());
+  });
+  it("every clip has a known source with a free license, credited", () => {
+    for (const [id, m] of Object.entries(CLIPS)) {
+      const c = creditFor(m.source);
+      expect(c, id).toBeDefined();
+      expect(["CC0 1.0", "CC BY 4.0"]).toContain(c!.license);
+    }
+    const readme = fs.readFileSync("README.md", "utf8");
+    for (const id of CLIP_IDS) {
+      const c = creditFor(CLIPS[id].source)!;
+      expect(readme, `README credits ${c.work}`).toContain(c.work);
+    }
+  });
+  it("the clips are small enough for the web", () => {
+    let total = 0;
+    for (const id of CLIP_IDS) {
+      const b = fs.statSync(`public/sounds/${id}.mp3`).size;
+      expect(b, id).toBeLessThan(40_000);
+      total += b;
+    }
+    expect(total).toBeLessThan(500_000);
+  });
+  it("sounds are short: effects under 1.5 s, the three tunes under 3.1 s", () => {
+    for (const n of SOUND_NAMES)
+      for (const step of [1, 3, 9])
+        for (const take of SOUNDS[n].takes(step)) {
+          const len = takeLength(take);
+          expect(len, n).toBeLessThanOrEqual(MUSIC.includes(n) ? 3.1 : MAX_LENGTH);
         }
-        // nothing shrill: every tone starts below 6 kHz
-        for (const f of ctx.freqs) expect(f).toBeLessThan(6000);
-      }
-    });
-  }
-  it("repeats vary: the same bark comes out at different pitches", () => {
-    const pitches = new Set([0.05, 0.3, 0.6, 0.95].map((r) => render("bark", 1, () => r).ctx.freqs[0].toFixed(1)));
-    expect(pitches.size).toBeGreaterThanOrEqual(3);
   });
-  it("tunes stay in tune: the home jingle never changes pitch", () => {
-    const a = render("home", 1, () => 0.05).ctx.freqs;
-    const b = render("home", 1, () => 0.95).ctx.freqs;
-    expect(a).toEqual(b);
+  it("levels stay soft", () => {
+    for (const n of SOUND_NAMES)
+      for (const take of SOUNDS[n].takes(1)) for (const l of take) expect(SOUNDS[n].gain * (l.gain ?? 1), n).toBeLessThanOrEqual(0.4);
+  });
+  it("the bone note climbs with each bone, and sheep climb along the chain", () => {
+    const note = (step: number) => SOUNDS.bone.takes(step)[0][1].clip;
+    expect([1, 2, 3, 4].map(note)).toEqual(["glockG5", "glockC6", "glockG6", "glockC7"]);
+    const rate = (step: number) => SOUNDS.baa.takes(step)[0][0].rate!;
+    expect(rate(2)).toBeGreaterThan(rate(1));
+    expect(rate(5)).toBeGreaterThan(rate(2));
+  });
+  it("a take is never played twice in a row, and every take gets played", () => {
+    const p = new TakePicker();
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (const n of [2, 3, 11]) {
+      const seen = new Set<number>();
+      let prev = -1;
+      for (let i = 0; i < 400; i++) {
+        const k = p.pick(`s${n}`, n, rnd);
+        expect(k).not.toBe(prev);
+        expect(k).toBeGreaterThanOrEqual(0);
+        expect(k).toBeLessThan(n);
+        seen.add(k);
+        prev = k;
+      }
+      expect(seen.size).toBe(n);
+    }
+    expect(p.pick("one", 1, rnd)).toBe(0);
+  });
+});
+
+describe("the hiss, made in the browser, is short, soft and fades out", () => {
+  it("hiss", () => {
+    const { ctx, length } = render("hiss");
+    expect(ctx.sources).toBeGreaterThan(0);
+    expect(length).toBeLessThanOrEqual(MAX_LENGTH);
+    for (const t of ctx.stops) expect(t - 1).toBeLessThanOrEqual(MAX_LENGTH + 0.05);
+    const envs = ctx.gains.filter((g) => g.targets.length >= 3);
+    expect(envs.length).toBeGreaterThan(0);
+    for (const g of envs) {
+      expect(Math.max(...g.targets)).toBeLessThanOrEqual(MAX_LAYER_GAIN);
+      expect(g.last).toBeLessThanOrEqual(0.001);
+    }
   });
 });

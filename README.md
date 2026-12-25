@@ -28,33 +28,67 @@ The best score and the sound on/off choice are kept in the browser's local stora
 
 ### Sound
 
-Small, soft sound effects, made in the browser with the Web Audio API (no sound files, so
-nothing to license). Each one is short, its pitch wanders a little so repeats don't grate,
-repeats of the same sound are spaced out, and only a few may start at once. The speaker button
-at the top, or M, turns sound off and on. Browsers start audio only after the first key press
-or tap. The game logic only queues what happened (`src/core/sounds.ts`); `src/audio/` decides
-how it sounds.
+Real recordings: small-dog yips and barks, cat meows, a pig, sheep, splashes, wood, a
+glockenspiel and a bell tree, all under free licenses (credits below). Sounds that repeat have
+several recordings (nine barks, four meows for a cat that spots you, four grumpy meows, four
+splashes...). The game never plays the same take twice in a row and wobbles the pitch a little,
+so a bark never sounds exactly like the last one. Same sounds never pile up: each is spaced out,
+and only a few may start at once. The speaker button at the top, or M, turns sound off and on.
+Browsers start audio only after the first key press or tap.
+
+**Listen to every sound and every take on the [sounds page](https://karavayki.github.io/puppy-home-web/sounds.html).**
 
 | Moment | Sound |
 | --- | --- |
-| Bark | a little "yip" (sometimes "yip-yip"); twinkling stars if it stuns a cat |
-| Jump | a soft rising "hup" |
-| Bouncing off a pig, a cat or the ground | a springy boing |
-| Bone | three rising chimes, a step higher with each bone; a longer run for the fifth |
-| Electric fence | a soft fizz (a smaller one when a cat or pig gets zapped) |
-| Gate | a wooden click-clack |
-| Caught by a cat | a small sad "aw-aww" |
-| Sheep pinball | "meh!", a little higher with every sheep in the chain |
-| A cat spots you | "mew?" |
-| Cats hissing at each other | a quiet hiss |
-| A sleepy cat woken up | "mrrp?" |
-| Landing on a cat | a grumpy "mrraow!" |
-| Pig | two snorts |
-| Trough | a splash and a bloop |
-| Start, pause, go on | a two-note chime, soft blips |
-| Home | a happy arpeggio, then "ding-dong" at the door |
-| Results | a chime for each star, a sparkle for the extra heart |
-| Game over | a gentle three-note "oh well" |
+| Bark | one of nine small-dog yips and barks, sometimes a quick "yip-yip" |
+| A bark stuns a cat | three notes of a bell tree |
+| Jump | a small whoosh |
+| Bouncing off a pig, a cat or the ground | a springy boing (smaller and higher off a cat) |
+| Bone | a crunch, then a glockenspiel note that climbs with every bone; a run of four notes for the fifth |
+| Electric fence | an electric fizz (a smaller one when a cat or pig gets zapped) |
+| Gate | two wooden knocks |
+| Caught by a cat | two small falling whimpers from the puppy |
+| Sheep pinball | a sheep's bleat, higher with every sheep in the chain |
+| A cat spots you | a short meow |
+| A sleepy cat woken up | a short chirpy meow |
+| Landing on a cat | a long grumpy meow |
+| Cats hissing at each other | a quiet hiss (made in the browser: no free recording of a real cat hiss with clear terms was found) |
+| Pig | a squeal |
+| Trough | a splash |
+| Start, pause, go on | two glockenspiel notes; wooden clicks |
+| Home | a mallet victory tune, then the front door closing behind the puppy |
+| Results | a glockenspiel note for each star, and a level-up tune for the extra heart |
+| Game over | a gentle mallet tune |
+
+The game logic only queues what happened (`src/core/sounds.ts`). `src/audio/samples.ts` says
+which recordings play for each moment, and `tools/build_sounds.py` cuts, cleans (fades, a little
+noise reduction on the cats) and compresses them into `public/sounds/` (56 MP3 clips, about
+340 KB in all).
+
+### Sound credits
+
+Every clip's source file is listed in `src/audio/clips.json`. The clips were trimmed, faded,
+normalized and converted to MP3; the cat meows were also filtered and de-noised.
+
+| Recording | Author | License | Used for |
+| --- | --- | --- | --- |
+| [Oculus Audio Pack 01](https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), from [Meta-open-sound](https://github.com/facebookincubator/Meta-open-sound) | Oculus VR, LLC | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | dog yips and barks, pig, sheep, whooshes, boings, front door, wooden clicks, mallet tunes |
+| Micro Pack - Cat Meows | Ben Burnes (Abstraction) | CC0 1.0 | all cat meows |
+| 80 CC0 creature SFX | collected by lavender.pet | CC0 1.0 | two barks, bone crunches |
+| 40 CC0 water, splash and slime SFX | collected by lavender.pet | CC0 1.0 | splashes |
+| Retro Arcade Sounds Pack | The Motion Monkey | CC0 1.0 | electric fizz |
+| Impact Sounds | Kenney | CC0 1.0 | gate knocks |
+| [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (glockenspiel, bell tree) | Versilian Studios and contributors | CC0 1.0 | glockenspiel notes, bell tree |
+
+The CC0 packs except VCSL were fetched from
+[free-sfx-library](https://github.com/Robj1925/free-sfx-library), which keeps each pack's
+license text (see its LICENSE-NOTES.md). VCSL is the instrument library that the Strudel live
+coding app uses.
+
+Credit for the Oculus pack, as its license asks: "Oculus Audio Pack 01" by Oculus VR, LLC
+(https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0.
+Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs. In this
+game the clips were also trimmed, faded, normalized and converted to MP3.
 
 ## How it is built
 

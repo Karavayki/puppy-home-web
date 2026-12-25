@@ -4,6 +4,10 @@ import { defineConfig } from "vitest/config";
 // static host sub-folder (for example https://<user>.github.io/puppy-home-web/).
 export default defineConfig({
   base: "./",
-  build: { target: "es2022", chunkSizeWarningLimit: 1200 },
+  build: {
+    target: "es2022",
+    chunkSizeWarningLimit: 1200,
+    rollupOptions: { input: { main: "index.html", sounds: "sounds.html" } },
+  },
   test: { include: ["tests/**/*.test.ts"], testTimeout: 600_000 },
 });
