@@ -357,7 +357,7 @@ test("the sounds page lists every take and plays them", async ({ page }) => {
   await page.goto("./sounds.html");
   const buttons = page.locator("#sounds button");
   await expect.poll(() => buttons.count()).toBeGreaterThan(60);
-  await expect(page.locator("#credits tbody tr")).toHaveCount(7);
+  await expect.poll(() => page.locator("#credits tbody tr").count()).toBeGreaterThan(20);
   await buttons.first().click();
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${OUT}/71_sounds_page.png`, fullPage: true });

@@ -2,7 +2,7 @@
 import { SOUND_NAMES, type SoundCue, type SoundName } from "../core/sounds";
 import { type MuteStore, SoundBoard } from "./board";
 import { CLIP_IDS, type ClipId, SOUNDS, type Take, TakePicker, takeLength } from "./samples";
-import { masterChain, playRecipe } from "./synth";
+import { masterChain } from "./output";
 
 export const VOLUME = 1.0;
 
@@ -133,10 +133,6 @@ export class Sfx {
   private play(cue: SoundCue): void {
     const def = SOUNDS[cue.name];
     const running = this.ctx && this.master && this.ctx.state === "running";
-    if (def.synth) {
-      if (running) playRecipe(this.ctx!, this.master!, cue.name, { t: this.ctx!.currentTime + 0.005, pan: cue.pan, step: cue.step, rnd: Math.random });
-      return;
-    }
     const takes = def.takes(cue.step);
     const i = this.picker.pick(`${cue.name}/${cue.step}`, takes.length, Math.random);
     this.takes.push(`${cue.name}:${i}`);
@@ -153,16 +149,11 @@ export async function measureSound(name: SoundName, step = 1, take = 0): Promise
   const ctx = new OfflineAudioContext(2, rate * 4, rate);
   const master = masterChain(ctx, VOLUME);
   const def = SOUNDS[name];
-  let length: number;
-  if (def.synth) length = playRecipe(ctx, master, name, { t: 0.01, pan: 0, step, rnd: () => 0.5, pitch: 1 });
-  else {
-    const t = def.takes(step)[take];
-    const need = new Set(t.map((l) => l.clip));
-    const bytes = await fetchClips();
-    const buffers = await decodeClips(ctx, bytes, need);
-    length = playTake(ctx, master, buffers, t, { t: 0.01, pan: 0, gain: def.gain, pitch: 1 });
-    length = Math.max(length, takeLength(t));
-  }
+  const t = def.takes(step)[take];
+  const need = new Set(t.map((l) => l.clip));
+  const bytes = await fetchClips();
+  const buffers = await decodeClips(ctx, bytes, need);
+  const length = Math.max(playTake(ctx, master, buffers, t, { t: 0.01, pan: 0, gain: def.gain, pitch: 1 }), takeLength(t));
   const buf = await ctx.startRendering();
   const d = buf.getChannelData(0);
   let peak = 0;

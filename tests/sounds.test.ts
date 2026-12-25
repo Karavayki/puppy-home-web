@@ -8,7 +8,6 @@ import * as fs from "node:fs";
 import CLIPS from "../src/audio/clips.json";
 import { creditFor } from "../src/audio/credits";
 import { CLIP_IDS, SOUNDS, TakePicker, takeLength } from "../src/audio/samples";
-import { MAX_LAYER_GAIN, MAX_LENGTH, RECIPES, playRecipe } from "../src/audio/synth";
 import { Game } from "../src/core/game";
 import { MAX_QUEUED, SOUND_NAMES, type SoundCue, type SoundName } from "../src/core/sounds";
 import { N, cellOf, ccol, crow, edgeKey, mod } from "../src/core/world";
@@ -209,98 +208,17 @@ describe("the sound board", () => {
   });
 });
 
-// --- a stand-in for the Web Audio API that records what each sound schedules -------------
-class FakeParam {
-  value = 0;
-  targets: number[] = [];
-  last = 0;
-  setValueAtTime(v: number, _t: number) {
-    this.value = v;
-    this.targets.push(v);
-    return this;
-  }
-  linearRampToValueAtTime(v: number, _t: number) {
-    this.targets.push(v);
-    this.last = v;
-    return this;
-  }
-  exponentialRampToValueAtTime(v: number, _t: number) {
-    expect(v).toBeGreaterThan(0); // exponential ramps can't reach 0
-    this.targets.push(v);
-    this.last = v;
-    return this;
-  }
-}
-class FakeNode {
-  connect<T>(n: T): T {
-    return n;
-  }
-}
-class FakeCtx {
-  sampleRate = 8000;
-  currentTime = 0;
-  gains: FakeParam[] = [];
-  freqs: number[] = [];
-  stops: number[] = [];
-  sources = 0;
-  private src() {
-    this.sources++;
-    const ctx = this;
-    return Object.assign(new FakeNode(), {
-      start() {},
-      stop(t: number) {
-        ctx.stops.push(t);
-      },
-    });
-  }
-  createGain() {
-    const g = Object.assign(new FakeNode(), { gain: new FakeParam() });
-    this.gains.push(g.gain);
-    return g;
-  }
-  createOscillator() {
-    const f = new FakeParam();
-    const orig = f.setValueAtTime.bind(f);
-    f.setValueAtTime = (v: number, t: number) => {
-      this.freqs.push(v);
-      return orig(v, t);
-    };
-    return Object.assign(this.src(), { type: "sine", frequency: f });
-  }
-  createBufferSource() {
-    return Object.assign(this.src(), { buffer: null, loop: false });
-  }
-  createBuffer(_c: number, n: number) {
-    const d = new Float32Array(n);
-    return { getChannelData: () => d };
-  }
-  createBiquadFilter() {
-    return Object.assign(new FakeNode(), { type: "lowpass", Q: new FakeParam(), frequency: new FakeParam() });
-  }
-  createStereoPanner() {
-    return Object.assign(new FakeNode(), { pan: new FakeParam() });
-  }
-}
-
-function render(name: SoundName, step = 1, rnd = () => 0.5) {
-  const ctx = new FakeCtx();
-  const master = new FakeNode();
-  const length = playRecipe(ctx as unknown as BaseAudioContext, master as unknown as AudioNode, name, { t: 1, pan: 0, step, rnd });
-  return { ctx, length };
-}
-
+const MAX_LENGTH = 1.5;
 const MUSIC: SoundName[] = ["home", "gameover", "extraLife"];
 
 describe("recorded sounds", () => {
-  it("every cue has a sound: recorded takes, or the one made in the browser", () => {
+  it("every cue has recorded takes", () => {
     for (const n of SOUND_NAMES) {
-      const def = SOUNDS[n];
-      if (def.synth) expect(typeof RECIPES[n]).toBe("function");
-      else for (const step of [0, 1, 2, 5, 9, 30]) expect(def.takes(step).length).toBeGreaterThan(0);
+      for (const step of [0, 1, 2, 5, 9, 30]) expect(SOUNDS[n].takes(step).length).toBeGreaterThan(0);
     }
   });
   it("sounds that repeat a lot have several different recordings", () => {
-    const want: Partial<Record<SoundName, number>> = { bark: 8, spotted: 4, mrraow: 4, mrrp: 3, caught: 3, splash: 4, jump: 3, boing: 4, gate: 3, bone: 4, stun: 3, oink: 2, baa: 2, zap: 2 };
+    const want: Partial<Record<SoundName, number>> = { bark: 13, hiss: 5, spotted: 4, mrraow: 4, mrrp: 3, caught: 3, splash: 4, jump: 3, boing: 4, gate: 3, bone: 4, stun: 3, oink: 5, baa: 8, zap: 2 };
     for (const [n, k] of Object.entries(want)) {
       const takes = SOUNDS[n as SoundName].takes(2);
       expect(takes.length, n).toBeGreaterThanOrEqual(k!);
@@ -377,20 +295,5 @@ describe("recorded sounds", () => {
       expect(seen.size).toBe(n);
     }
     expect(p.pick("one", 1, rnd)).toBe(0);
-  });
-});
-
-describe("the hiss, made in the browser, is short, soft and fades out", () => {
-  it("hiss", () => {
-    const { ctx, length } = render("hiss");
-    expect(ctx.sources).toBeGreaterThan(0);
-    expect(length).toBeLessThanOrEqual(MAX_LENGTH);
-    for (const t of ctx.stops) expect(t - 1).toBeLessThanOrEqual(MAX_LENGTH + 0.05);
-    const envs = ctx.gains.filter((g) => g.targets.length >= 3);
-    expect(envs.length).toBeGreaterThan(0);
-    for (const g of envs) {
-      expect(Math.max(...g.targets)).toBeLessThanOrEqual(MAX_LAYER_GAIN);
-      expect(g.last).toBeLessThanOrEqual(0.001);
-    }
   });
 });

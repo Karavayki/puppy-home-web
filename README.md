@@ -28,10 +28,10 @@ The best score and the sound on/off choice are kept in the browser's local stora
 
 ### Sound
 
-Real recordings: small-dog yips and barks, cat meows, a pig, sheep, splashes, wood, a
-glockenspiel and a bell tree, all under free licenses (credits below). Sounds that repeat have
-several recordings (nine barks, four meows for a cat that spots you, four grumpy meows, four
-splashes...). The game never plays the same take twice in a row and wobbles the pitch a little,
+Real recordings of real animals: small-dog yips and barks, cats meowing, trilling and hissing,
+a pig, sheep, plus splashes, wood, a glockenspiel and a bell tree, all under free licenses
+(credits below). Sounds that repeat have several recordings (13 barks, five hisses, eight sheep,
+five pig grunts, four meows of each kind, four splashes...). The game never plays the same take twice in a row and wobbles the pitch a little,
 so a bark never sounds exactly like the last one. Same sounds never pile up: each is spaced out,
 and only a few may start at once. The speaker button at the top, or M, turns sound off and on.
 Browsers start audio only after the first key press or tap.
@@ -40,20 +40,20 @@ Browsers start audio only after the first key press or tap.
 
 | Moment | Sound |
 | --- | --- |
-| Bark | one of nine small-dog yips and barks, sometimes a quick "yip-yip" |
+| Bark | one of 13 small-dog yips and barks (a Pomeranian, a Maltipoo, a terrier mix...), sometimes a quick "yip-yip" |
 | A bark stuns a cat | three notes of a bell tree |
 | Jump | a small whoosh |
 | Bouncing off a pig, a cat or the ground | a springy boing (smaller and higher off a cat) |
 | Bone | a crunch, then a glockenspiel note that climbs with every bone; a run of four notes for the fifth |
 | Electric fence | an electric fizz (a smaller one when a cat or pig gets zapped) |
 | Gate | two wooden knocks |
-| Caught by a cat | two small falling whimpers from the puppy |
+| Caught by a cat | a puppy's whine or whimper |
 | Sheep pinball | a sheep's bleat, higher with every sheep in the chain |
 | A cat spots you | a short meow |
-| A sleepy cat woken up | a short chirpy meow |
+| A sleepy cat woken up | a cat's trill |
 | Landing on a cat | a long grumpy meow |
-| Cats hissing at each other | a quiet hiss (made in the browser: no free recording of a real cat hiss with clear terms was found) |
-| Pig | a squeal |
+| Cats hissing at each other | a real cat's hiss, kept quiet |
+| Pig | a pig's grunt; a squeal when a pig gets zapped |
 | Trough | a splash |
 | Start, pause, go on | two glockenspiel notes; wooden clicks |
 | Home | a mallet victory tune, then the front door closing behind the puppy |
@@ -62,8 +62,8 @@ Browsers start audio only after the first key press or tap.
 
 The game logic only queues what happened (`src/core/sounds.ts`). `src/audio/samples.ts` says
 which recordings play for each moment, and `tools/build_sounds.py` cuts, cleans (fades, a little
-noise reduction on the cats) and compresses them into `public/sounds/` (56 MP3 clips, about
-340 KB in all).
+noise reduction on the cats) and compresses them into `public/sounds/` (78 MP3 clips, about
+460 KB in all).
 
 ### Sound credits
 
@@ -72,13 +72,44 @@ normalized and converted to MP3; the cat meows were also filtered and de-noised.
 
 | Recording | Author | License | Used for |
 | --- | --- | --- | --- |
-| [Oculus Audio Pack 01](https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), from [Meta-open-sound](https://github.com/facebookincubator/Meta-open-sound) | Oculus VR, LLC | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | dog yips and barks, pig, sheep, whooshes, boings, front door, wooden clicks, mallet tunes |
-| Micro Pack - Cat Meows | Ben Burnes (Abstraction) | CC0 1.0 | all cat meows |
-| 80 CC0 creature SFX | collected by lavender.pet | CC0 1.0 | two barks, bone crunches |
+| [Oculus Audio Pack 01](https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), from [Meta-open-sound](https://github.com/facebookincubator/Meta-open-sound) | Oculus VR, LLC | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | dog yips, pig squeal, two sheep bleats, whooshes, boings, front door, wooden clicks, mallet tunes |
+| Micro Pack - Cat Meows | Ben Burnes (Abstraction) | CC0 1.0 | cat meows |
+| 80 CC0 creature SFX | collected by lavender.pet | CC0 1.0 | bone crunches |
 | 40 CC0 water, splash and slime SFX | collected by lavender.pet | CC0 1.0 | splashes |
 | Retro Arcade Sounds Pack | The Motion Monkey | CC0 1.0 | electric fizz |
 | Impact Sounds | Kenney | CC0 1.0 | gate knocks |
 | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (glockenspiel, bell tree) | Versilian Studios and contributors | CC0 1.0 | glockenspiel notes, bell tree |
+
+From [Freesound](https://freesound.org): recordings of real animals only (sounds marked as a
+person imitating an animal were left out), each license read on the sound's own page. The
+clips come from Freesound's public preview files.
+
+| Recording | Author | License | Used for |
+| --- | --- | --- | --- |
+| [catHisses1.wav](https://freesound.org/people/Zabuhailo/sounds/146963/) | Zabuhailo | CC0 1.0 | cat hiss |
+| [A pig grunting, grumbling and falling asleep (France, Limousin)](https://freesound.org/people/felix.blume/sounds/158746/) | felix.blume | CC0 1.0 | pig grunts |
+| [Chihuahua Puppy Whine](https://freesound.org/people/AustinXYZ/sounds/350593/) | AustinXYZ | CC0 1.0 | whine when caught |
+| [Cat_Hissing.wav](https://freesound.org/people/ken788/sounds/386738/) | ken788 | CC0 1.0 | cat hiss |
+| [Sheep Baa](https://freesound.org/people/emilyws/sounds/414541/) | emilyws | CC0 1.0 | two sheep bleats |
+| [bark yelp dog small int.flac](https://freesound.org/people/kyles/sounds/452180/) | kyles | CC0 1.0 | bark |
+| [dog small whimper +run.flac](https://freesound.org/people/kyles/sounds/452202/) | kyles | CC0 1.0 | whimper when caught |
+| [Cat Hissing](https://freesound.org/people/aunrea/sounds/485952/) | aunrea | CC0 1.0 | cat hiss |
+| [Pig.ogg](https://freesound.org/people/egomassive/sounds/536746/) | egomassive | CC0 1.0 | pig grunts (from the recording above) |
+| [Pomeranian Small Dog Barking.mp3](https://freesound.org/people/yunjish/sounds/608732/) | yunjish | CC0 1.0 | five barks |
+| [Cat Hiss](https://freesound.org/people/cdonahueucsd/sounds/620962/) | cdonahueucsd | CC BY 4.0 | cat hiss |
+| [Bark 1.wav](https://freesound.org/people/YUXUANZHAO/sounds/625274/) | YUXUANZHAO | CC0 1.0 | bark |
+| [single bark - small to medium dog](https://freesound.org/people/haulaway/sounds/630648/) | haulaway | CC0 1.0 | bark |
+| [Cat trill 4](https://freesound.org/people/MBPL/sounds/668825/) | MBPL | CC0 1.0 | cat trill |
+| [bah bala oveja/baa bleat sheep.WAV](https://freesound.org/people/SergioJbs/sounds/669872/) | SergioJbs | CC0 1.0 | sheep bleat |
+| [Ewe baa](https://freesound.org/people/satoristudios3/sounds/677221/) | satoristudios3 | CC0 1.0 | sheep bleat |
+| [Ewe Shetland Sheep Baa](https://freesound.org/people/satoristudios3/sounds/692900/) | satoristudios3 | CC0 1.0 | two sheep bleats |
+| [ANMLCat-Blue Snowball Microphone, CU_Hiss_Nicholas Judy_TDC](https://freesound.org/people/designerschoice/sounds/803589/) | designerschoice | CC BY 4.0 | cat hiss |
+| [Chatter and Trill](https://freesound.org/people/CatPhony/sounds/850103/) | CatPhony | CC0 1.0 | cat trill |
+| [Cat trills shortly (calm/quiet)](https://freesound.org/people/CatPhony/sounds/850104/) | CatPhony | CC0 1.0 | cat trill |
+
+"Cat Hiss" by cdonahueucsd and "ANMLCat-Blue Snowball Microphone, CU_Hiss_Nicholas Judy_TDC" by
+designerschoice are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
+in this game they were trimmed, filtered, faded, normalized and converted to MP3.
 
 The CC0 packs except VCSL were fetched from
 [free-sfx-library](https://github.com/Robj1925/free-sfx-library), which keeps each pack's

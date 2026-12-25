@@ -28,8 +28,6 @@ export interface SoundDef {
   spread: number;
   /** the takes to choose from; some depend on a step (bone count, sheep combo, star number) */
   takes: (step: number) => Take[];
-  /** made in the browser instead of from a recording (see synth.ts) */
-  synth?: true;
 }
 
 const one = (...clips: ClipId[]): Take[] => clips.map((clip) => [{ clip }]);
@@ -44,8 +42,7 @@ export const SOUNDS: Record<SoundName, SoundDef> = {
     spread: 0.05,
     takes: () => [
       ...at(1.06, "yip1", "yip2", "yip3", "yip4", "yip5"),
-      ...one("bark1", "bark2"),
-      ...at(1.15, "bark3", "bark4"),
+      ...one("pom1", "pom2", "pom3", "pom4", "pom5", "maltipoo", "terrier", "yelp"),
       [{ clip: "yip1", rate: 1.06 }, { clip: "yip3", at: 0.2, rate: 1.1 }], // yip-yip
       [{ clip: "yip2", rate: 1.06 }, { clip: "yip4", at: 0.19, rate: 1.12 }],
     ],
@@ -91,28 +88,25 @@ export const SOUNDS: Record<SoundName, SoundDef> = {
   caught: {
     gain: 0.34,
     spread: 0.03,
-    // two small falling whimpers from the puppy
-    takes: () => [
-      [{ clip: "yip4", rate: 0.86 }, { clip: "yip5", at: 0.2, rate: 0.75 }],
-      [{ clip: "yip3", rate: 0.86 }, { clip: "yip5", at: 0.21, rate: 0.72 }],
-      [{ clip: "yip2", rate: 0.84 }, { clip: "yip4", at: 0.2, rate: 0.74 }],
-    ],
+    // a puppy's whine or whimper
+    takes: () => [...one("whine", "whimper1"), [{ clip: "yip4", rate: 0.86 }, { clip: "yip5", at: 0.2, rate: 0.75 }]],
   },
   baa: {
     gain: 0.26,
     spread: 0.03,
     // a little higher with every sheep in the chain
-    takes: (step) => at(semis(Math.min(Math.max(step, 1) - 1, 9)), "baa1", "baa2"),
+    takes: (step) => at(semis(Math.min(Math.max(step, 1) - 1, 9)), "baa1", "baa2", "baa3", "baa4", "baa5", "baa6", "baa7", "baa8"),
   },
   spotted: { gain: 0.3, spread: 0.05, takes: () => one("mew1", "mew2", "mew3", "mew4") },
-  hiss: { gain: 1, spread: 0, takes: () => [], synth: true },
-  mrrp: { gain: 0.3, spread: 0.05, takes: () => [...one("mrrp1", "mrrp2"), ...at(0.86, "mew1")] },
+  hiss: { gain: 0.2, spread: 0.05, takes: () => one("hiss1", "hiss2", "hiss3", "hiss4", "hiss5") },
+  // a sleepy cat's chirpy trill
+  mrrp: { gain: 0.3, spread: 0.05, takes: () => one("trill1", "trill2", "trill3") },
   mrraow: { gain: 0.3, spread: 0.05, takes: () => one("mrraow1", "mrraow2", "mrraow3", "mrraow4") },
   oink: {
-    gain: 0.22,
+    gain: 0.26,
     spread: 0.06,
-    // a zapped pig (step 1) gets one short squeal
-    takes: (step) => (step === 1 ? at(1.1, "oink1") : one("oink1", "oink2")),
+    // grunts of a real pig; a zapped pig (step 1) squeals
+    takes: (step) => (step === 1 ? one("squeal") : one("grunt1", "grunt2", "grunt3", "grunt4", "grunt5")),
   },
   splash: { gain: 0.3, spread: 0.06, takes: () => one("splash1", "splash2", "splash3", "splash4") },
   start: { gain: 0.26, spread: 0, takes: () => [[{ clip: "glockC6" }, { clip: "glockG6", at: 0.1 }]] },

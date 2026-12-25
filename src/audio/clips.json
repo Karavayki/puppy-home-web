@@ -9,25 +9,35 @@
   "length": 0.777,
   "source": "oculus/ANMLFarm_Sheep_OS_02.ogg"
  },
- "bark1": {
-  "bytes": 3387,
-  "length": 0.34,
-  "source": "fsl/80-CC0-creature-SFX__barking_01.ogg"
+ "baa3": {
+  "bytes": 8612,
+  "length": 1.01,
+  "source": "freesound/414541_emilyws.mp3"
  },
- "bark2": {
-  "bytes": 3178,
-  "length": 0.32,
-  "source": "fsl/80-CC0-creature-SFX__barking_02.ogg"
+ "baa4": {
+  "bytes": 4223,
+  "length": 0.46,
+  "source": "freesound/414541_emilyws.mp3"
  },
- "bark3": {
-  "bytes": 3178,
-  "length": 0.317,
-  "source": "oculus/ANMLDog_DogBark_OS_01.ogg"
+ "baa5": {
+  "bytes": 7985,
+  "length": 0.92,
+  "source": "freesound/692900_satoristudios3.mp3"
  },
- "bark4": {
-  "bytes": 3387,
-  "length": 0.357,
-  "source": "oculus/ANMLDog_DogBark_OS_02.ogg"
+ "baa6": {
+  "bytes": 6522,
+  "length": 0.74,
+  "source": "freesound/692900_satoristudios3.mp3"
+ },
+ "baa7": {
+  "bytes": 7985,
+  "length": 0.94,
+  "source": "freesound/677221_satoristudios3.mp3"
+ },
+ "baa8": {
+  "bytes": 4850,
+  "length": 0.54,
+  "source": "freesound/669872_SergioJbs.mp3"
  },
  "belltreeE5": {
   "bytes": 8665,
@@ -109,6 +119,56 @@
   "length": 1.2,
   "source": "vcsl/glock_medium_G6_01.wav"
  },
+ "grunt1": {
+  "bytes": 6731,
+  "length": 0.78,
+  "source": "freesound/158746_felix.blume.mp3"
+ },
+ "grunt2": {
+  "bytes": 4014,
+  "length": 0.44,
+  "source": "freesound/158746_felix.blume.mp3"
+ },
+ "grunt3": {
+  "bytes": 6104,
+  "length": 0.69,
+  "source": "freesound/158746_felix.blume.mp3"
+ },
+ "grunt4": {
+  "bytes": 4432,
+  "length": 0.48,
+  "source": "freesound/158746_felix.blume.mp3"
+ },
+ "grunt5": {
+  "bytes": 8821,
+  "length": 1.04,
+  "source": "freesound/536746_egomassive.mp3"
+ },
+ "hiss1": {
+  "bytes": 5895,
+  "length": 0.67,
+  "source": "freesound/485952_aunrea.mp3"
+ },
+ "hiss2": {
+  "bytes": 7567,
+  "length": 0.87,
+  "source": "freesound/146963_Zabuhailo.mp3"
+ },
+ "hiss3": {
+  "bytes": 7358,
+  "length": 0.86,
+  "source": "freesound/386738_ken788.mp3"
+ },
+ "hiss4": {
+  "bytes": 7567,
+  "length": 0.88,
+  "source": "freesound/803589_designerschoice.mp3"
+ },
+ "hiss5": {
+  "bytes": 4850,
+  "length": 0.53,
+  "source": "freesound/620962_cdonahueucsd.mp3"
+ },
  "levelup": {
   "bytes": 21727,
   "length": 2.1,
@@ -118,6 +178,11 @@
   "bytes": 30608,
   "length": 3.0,
   "source": "oculus/MUSCStngr_LossMallet_OS_01.ogg"
+ },
+ "maltipoo": {
+  "bytes": 2969,
+  "length": 0.29,
+  "source": "freesound/625274_YUXUANZHAO.mp3"
  },
  "mew1": {
   "bytes": 3596,
@@ -159,25 +224,30 @@
   "length": 0.93,
   "source": "fsl/Micro_Pack_-_Cat_Meows__Cat_Meows_-_Feeding_Frenzy.wav"
  },
- "mrrp1": {
-  "bytes": 3178,
-  "length": 0.32,
-  "source": "fsl/Micro_Pack_-_Cat_Meows__Cat_Meows_-_Feeding_Frenzy.wav"
+ "pom1": {
+  "bytes": 2551,
+  "length": 0.24,
+  "source": "freesound/608732_yunjish.mp3"
  },
- "mrrp2": {
-  "bytes": 3596,
-  "length": 0.37,
-  "source": "fsl/Micro_Pack_-_Cat_Meows__Cat_Meows_-_Feeding_Frenzy.wav"
+ "pom2": {
+  "bytes": 2342,
+  "length": 0.23,
+  "source": "freesound/608732_yunjish.mp3"
  },
- "oink1": {
-  "bytes": 3805,
-  "length": 0.417,
-  "source": "oculus/ANMLFarm_PigSqueal_OS_01.ogg"
+ "pom3": {
+  "bytes": 2342,
+  "length": 0.23,
+  "source": "freesound/608732_yunjish.mp3"
  },
- "oink2": {
-  "bytes": 3805,
-  "length": 0.41,
-  "source": "oculus/ANMLFarm_PigSqueal_OS_02.ogg"
+ "pom4": {
+  "bytes": 2551,
+  "length": 0.24,
+  "source": "freesound/608732_yunjish.mp3"
+ },
+ "pom5": {
+  "bytes": 2551,
+  "length": 0.24,
+  "source": "freesound/608732_yunjish.mp3"
  },
  "splash1": {
   "bytes": 5059,
@@ -199,6 +269,16 @@
   "length": 0.42,
   "source": "fsl/40-cc0-water-splash-slime-sfx__splash_15.ogg"
  },
+ "squeal": {
+  "bytes": 3805,
+  "length": 0.417,
+  "source": "oculus/ANMLFarm_PigSqueal_OS_01.ogg"
+ },
+ "terrier": {
+  "bytes": 2342,
+  "length": 0.23,
+  "source": "freesound/630648_haulaway.mp3"
+ },
  "tick": {
   "bytes": 2133,
   "length": 0.197,
@@ -209,10 +289,35 @@
   "length": 0.217,
   "source": "oculus/UIClick_WoodConfirm_OS_01.ogg"
  },
+ "trill1": {
+  "bytes": 7149,
+  "length": 0.83,
+  "source": "freesound/668825_MBPL.mp3"
+ },
+ "trill2": {
+  "bytes": 5059,
+  "length": 0.55,
+  "source": "freesound/850104_CatPhony.mp3"
+ },
+ "trill3": {
+  "bytes": 2969,
+  "length": 0.3,
+  "source": "freesound/850103_CatPhony.mp3"
+ },
  "victory": {
   "bytes": 26690,
   "length": 2.6,
   "source": "oculus/MUSCStngr_VictoryMallet_OS_01.ogg"
+ },
+ "whimper1": {
+  "bytes": 3178,
+  "length": 0.32,
+  "source": "freesound/452202_kyles.mp3"
+ },
+ "whine": {
+  "bytes": 5686,
+  "length": 0.63,
+  "source": "freesound/350593_AustinXYZ.mp3"
  },
  "whoosh1": {
   "bytes": 2133,
@@ -243,6 +348,11 @@
   "bytes": 2760,
   "length": 0.263,
   "source": "fsl/kenney_impactsounds__impactWood_light_004.ogg"
+ },
+ "yelp": {
+  "bytes": 3805,
+  "length": 0.4,
+  "source": "freesound/452180_kyles.mp3"
  },
  "yip1": {
   "bytes": 2551,

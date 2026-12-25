@@ -3,7 +3,7 @@ import { CREDITS } from "./audio/credits";
 import CLIPS from "./audio/clips.json";
 import { SOUNDS } from "./audio/samples";
 import { decodeClips, fetchClips, playTake, VOLUME } from "./audio/sfx";
-import { masterChain, playRecipe } from "./audio/synth";
+import { masterChain } from "./audio/output";
 import { SOUND_NAMES, type SoundName } from "./core/sounds";
 
 const WHAT: Record<SoundName, string> = {
@@ -19,7 +19,7 @@ const WHAT: Record<SoundName, string> = {
   caught: "Caught by a cat",
   baa: "Sheep (higher along the chain)",
   spotted: "A cat spots you",
-  hiss: "Cats hiss at each other (made in the browser)",
+  hiss: "Cats hiss at each other",
   mrrp: "A sleepy cat is woken",
   mrraow: "Landing on a cat",
   oink: "Pig",
@@ -57,14 +57,13 @@ for (const name of SOUND_NAMES) {
   td0.textContent = WHAT[name];
   const td1 = document.createElement("td");
   for (const step of STEPS[name] ?? [1]) {
-    const takes = def.synth ? [[]] : def.takes(step);
+    const takes = def.takes(step);
     takes.forEach((take, i) => {
       const b = document.createElement("button");
       b.textContent = STEPS[name] ? `${step}.${i + 1}` : `${i + 1}`;
       b.onclick = async () => {
         const a = await audio();
-        if (def.synth) playRecipe(a.ctx, a.master, name, { t: a.ctx.currentTime, pan: 0, step, rnd: Math.random });
-        else playTake(a.ctx, a.master, a.buffers, take, { t: a.ctx.currentTime, pan: 0, gain: def.gain, pitch: 1 });
+        playTake(a.ctx, a.master, a.buffers, take, { t: a.ctx.currentTime, pan: 0, gain: def.gain, pitch: 1 });
       };
       td1.appendChild(b);
     });
