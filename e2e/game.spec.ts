@@ -4,9 +4,9 @@
  */
 import { expect, type Page, test } from "@playwright/test";
 import * as fs from "node:fs";
-import CLIPS from "../src/audio/clips.json";
 
 const OUT = "e2e-shots";
+const CLIPS = JSON.parse(fs.readFileSync("src/audio/clips.json", "utf8")) as Record<string, unknown>;
 fs.mkdirSync(OUT, { recursive: true });
 
 interface Hooks {
