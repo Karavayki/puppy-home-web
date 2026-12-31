@@ -5,6 +5,9 @@ import { SOUNDS } from "./audio/samples";
 import { decodeClips, fetchClips, playTake, VOLUME } from "./audio/sfx";
 import { masterChain } from "./audio/output";
 import { SOUND_NAMES, type SoundName } from "./core/sounds";
+import { countVisit } from "./visits";
+
+countVisit("/puppy-home-web/sounds.html", "Puppy Finds Home: sounds");
 
 const WHAT: Record<SoundName, string> = {
   bark: "Bark",

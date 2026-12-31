@@ -7,7 +7,10 @@ import { measureSound, Sfx } from "./audio/sfx";
 import { Atlas } from "./render/atlas";
 import { Renderer } from "./render/renderer";
 import { loadFont } from "./render/text";
+import { countVisit, reached, watchPlay } from "./visits";
 import "./style.css";
+
+countVisit("/puppy-home-web/", "Puppy Finds Home");
 
 const BEST_KEY = "puppy-home-best";
 const browserStorage: Storage = {
@@ -185,6 +188,13 @@ async function main() {
     },
   };
   (window as unknown as { __puppy: typeof hooks }).__puppy = hooks;
+
+  watchPlay("puppy-home-web", "Puppy Finds Home", () => {
+    if (game.demo || game.state === "title") return { playing: false }; // the title screen plays by itself
+    const marks = reached("level", game.levelNum, [2, 3, 5, 8, 12, 20]);
+    if (game.state === "gameover") marks.push(["game-over", "game over"]);
+    return { playing: game.state === "play", marks };
+  });
 
   let last = performance.now();
   const tick = (now: number) => {

@@ -147,6 +147,9 @@ To rebuild the sprites after changing the models (needs numpy and Pillow, not py
 
     npm run atlas
 
+The live site counts visits anonymously with [GoatCounter](https://www.goatcounter.com/) (`src/visits.ts`, no
+cookies). Local copies and automated tests send nothing.
+
 ## Tests
 
     npm test             # mechanics, level fuzz and soak (about 10 s)
